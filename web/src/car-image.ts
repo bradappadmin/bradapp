@@ -143,6 +143,8 @@ export function resolveStudioCarTokens(input: {
     modelFamily = "range rover sport";
   } else if (/^model [3y]$/.test(modelKey)) {
     modelFamily = modelKey;
+  } else if (/^roadster$/.test(modelKey)) {
+    modelFamily = "roadster";
   } else if (/^sf90 stradale$/.test(modelKey)) {
     modelFamily = "sf90";
   } else {
@@ -207,7 +209,8 @@ export type CarImageInput = {
 
 /**
  * Builds a watermark-free white-studio image URL for a real make/model.
- * - Licensed `VITE_CAR_IMAGE_CUSTOMER` → Imagin CDN (white bg, no demo watermark).
+ * - Licensed Imagin customer (`IMAGIN_STUDIO_CUSTOMER` / `VITE_CAR_IMAGE_CUSTOMER`,
+ *   injected at build) → photoreal CDN (white bg, no demo watermark).
  * - Otherwise → original SVG studio data URL (never free `customer=img`, which watermarks).
  */
 export function carStudioImageUrl(input: CarImageInput): string | null {

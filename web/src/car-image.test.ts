@@ -65,6 +65,24 @@ describe("resolveStudioCarTokens", () => {
       modelVariant: "sedan",
     });
   });
+
+  it("maps Tesla Roadster for studio CDN tokens", () => {
+    expect(
+      resolveStudioCarTokens({
+        make: "Tesla",
+        model: "Roadster",
+        bodyType: "Convertible",
+        year: 2026,
+        fuel: "Electric",
+      }),
+    ).toMatchObject({
+      make: "tesla",
+      modelFamily: "roadster",
+      modelVariant: "convertible",
+      modelYear: "2026",
+      powerTrain: "electric",
+    });
+  });
 });
 
 describe("carStudioImageUrl", () => {

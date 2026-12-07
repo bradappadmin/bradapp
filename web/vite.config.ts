@@ -29,8 +29,24 @@ function apiProxy(): ProxyOptions {
   };
 }
 
+/**
+ * Licensed Imagin customer for watermark-free photoreal studio CDN.
+ * Prefer IMAGIN_STUDIO_CUSTOMER (bindable publish secret) over VITE_CAR_IMAGE_CUSTOMER.
+ * Never fall back to free `img` — that always watermarks.
+ */
+function imaginStudioCustomer(): string {
+  const fromBind = process.env.IMAGIN_STUDIO_CUSTOMER?.trim() ?? "";
+  const fromVite = process.env.VITE_CAR_IMAGE_CUSTOMER?.trim() ?? "";
+  const customer = fromBind || fromVite;
+  if (!customer || customer === "img") return "";
+  return customer;
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  define: {
+    "import.meta.env.VITE_CAR_IMAGE_CUSTOMER": JSON.stringify(imaginStudioCustomer()),
+  },
   server: {
     host: "127.0.0.1",
     port: 5173,
