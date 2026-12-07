@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import * as api from "../api";
 import { useAuth } from "../auth-context";
 import { AuthShell } from "../components/AuthShell";
+import { enterSampleBayAsBrad } from "../sample-auth";
 
 const fieldClass =
   "w-full rounded-md border border-white/10 bg-bay-panel px-3 py-2.5 text-sm text-mist outline-none ring-lime/40 focus:ring-2";
@@ -32,6 +33,13 @@ export function SignInPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function onEnterSampleBay() {
+    setError(null);
+    const { user: next } = enterSampleBayAsBrad();
+    setUser(next);
+    navigate("/", { replace: true });
   }
 
   return (
@@ -95,6 +103,19 @@ export function SignInPage() {
             {submitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
+        <div className="mt-5 border-t border-white/8 pt-4">
+          <p className="text-xs leading-relaxed text-steel">
+            No live API on this host? Open the public sample bay as Brad — demo identity only,
+            no password stored in the app.
+          </p>
+          <button
+            type="button"
+            onClick={onEnterSampleBay}
+            className="mt-3 w-full rounded-md border border-lime/35 bg-bay-panel/70 px-4 py-2.5 font-display text-sm font-semibold text-lime transition hover:border-lime/60 hover:bg-lime/10"
+          >
+            Enter sample bay as Brad
+          </button>
+        </div>
       </div>
       <p className="mt-6 text-sm text-steel">
         New here?{" "}

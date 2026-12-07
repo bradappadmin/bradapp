@@ -1,8 +1,8 @@
 /**
- * Sample Brad sign-in for static publish-app hosting (no MySQL API).
- * Password verified against the same bcrypt hash as api seed — plaintext never stored here.
+ * Sample Brad bay for static publish-app hosting (no MySQL API).
+ * No password hashes or secrets ship in the client — sample identity is an
+ * explicit public demo session kept in memory only for this tab.
  */
-import bcrypt from "bcryptjs";
 import type { User } from "./types";
 
 /** Mirrors api DailyLoginStatus — kept local to avoid a circular import with api.ts. */
@@ -19,17 +19,11 @@ export type SampleDailyLogin = {
 
 export const SAMPLE_BRAD_EMAIL = "bradapp.admin@gmail.com";
 
-/** Common typo without the dot — still signs Brad in on the sample bay. */
+/** Common typo without the dot — still opens the sample bay as Brad. */
 const SAMPLE_BRAD_EMAIL_ALIASES = new Set([
   SAMPLE_BRAD_EMAIL,
   "bradappadmin@gmail.com",
 ]);
-
-/** Same committed hash as api/src/seed.ts Brad admin (plaintext never in this repo). */
-const SAMPLE_BRAD_PASSWORD_HASH =
-  "$2a$12$EpJhNF5BOG5tE8Un1njOw.QPa6MGZJ.Hd264KxKounBEWe5q0aohm";
-
-const SAMPLE_SESSION_KEY = "bradapp.sampleAuth.v1";
 
 export const SAMPLE_BRAD_USER: User = {
   id: 1,
@@ -39,6 +33,9 @@ export const SAMPLE_BRAD_USER: User = {
   role: "admin",
   coinBalance: 5000,
 };
+
+/** In-memory only — never restore admin from localStorage. */
+let activeSampleUser: User | null = null;
 
 function todayClaimDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -68,69 +65,40 @@ export function isSampleBradEmail(email: string): boolean {
   return SAMPLE_BRAD_EMAIL_ALIASES.has(normalizeSampleEmail(email));
 }
 
-export async function verifySampleBradPassword(password: string): Promise<boolean> {
-  if (!password) return false;
-  return bcrypt.compare(password, SAMPLE_BRAD_PASSWORD_HASH);
+export function clearSampleSession(): void {
+  activeSampleUser = null;
 }
 
-type SampleSession = { user: User };
-
-function readSession(storage: Storage = localStorage): SampleSession | null {
-  try {
-    const raw = storage.getItem(SAMPLE_SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as SampleSession;
-    if (!parsed?.user?.email || !parsed.user.displayName) return null;
-    return {
-      user: {
-        ...SAMPLE_BRAD_USER,
-        ...parsed.user,
-        email: SAMPLE_BRAD_EMAIL,
-        role: "admin",
-      },
-    };
-  } catch {
-    return null;
-  }
-}
-
-function writeSession(user: User, storage: Storage = localStorage): void {
-  try {
-    storage.setItem(SAMPLE_SESSION_KEY, JSON.stringify({ user }));
-  } catch {
-    // ignore quota / private mode
-  }
-}
-
-export function clearSampleSession(storage: Storage = localStorage): void {
-  try {
-    storage.removeItem(SAMPLE_SESSION_KEY);
-  } catch {
-    // ignore
-  }
-}
-
-export function loadSampleSession(storage: Storage = localStorage): {
+export function loadSampleSession(): {
   user: User;
   dailyLogin: SampleDailyLogin;
 } | null {
-  const session = readSession(storage);
-  if (!session) return null;
-  return { user: session.user, dailyLogin: sampleDailyLogin(session.user.coinBalance) };
+  if (!activeSampleUser) return null;
+  return {
+    user: activeSampleUser,
+    dailyLogin: sampleDailyLogin(activeSampleUser.coinBalance),
+  };
 }
 
-export async function sampleSignIn(
+/** Open the public sample bay as Brad (no credential material in the bundle). */
+export function enterSampleBayAsBrad(): {
+  user: User;
+  dailyLogin: SampleDailyLogin;
+} {
+  activeSampleUser = { ...SAMPLE_BRAD_USER };
+  return { user: activeSampleUser, dailyLogin: sampleDailyLogin() };
+}
+
+/**
+ * When the live API is unreachable, Brad’s email opens the sample bay.
+ * Password is not checked against any shipped hash (demo identity only).
+ */
+export function sampleSignIn(
   email: string,
-  password: string,
-  storage: Storage = localStorage,
-): Promise<{ user: User; dailyLogin: SampleDailyLogin }> {
+  _password: string,
+): { user: User; dailyLogin: SampleDailyLogin } {
   if (!isSampleBradEmail(email)) {
     throw new Error("Email or password is incorrect.");
   }
-  const ok = await verifySampleBradPassword(password);
-  if (!ok) {
-    throw new Error("Email or password is incorrect.");
-  }
-  writeSession(SAMPLE_BRAD_USER, storage);
-  return { user: SAMPLE_BRAD_USER, dailyLogin: sampleDailyLogin() };
+  return enterSampleBayAsBrad();
 }

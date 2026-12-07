@@ -14,24 +14,18 @@ describe("auth API sample fallback", () => {
     );
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    const { clearSampleSession } = await import("./sample-auth");
+    clearSampleSession();
     vi.unstubAllGlobals();
     vi.resetModules();
-    try {
-      localStorage.clear();
-    } catch {
-      // ignore
-    }
   });
 
   it("signs Brad in via sample auth when /auth/signin returns SPA HTML", async () => {
-    const password = process.env.TEST_BRAD_PASSWORD;
-    if (!password) return;
-
     const api = await import("./api");
     const res = await api.signIn({
       email: "bradapp.admin@gmail.com",
-      password,
+      password: "unused-on-sample-bay",
     });
     expect(res.user.email).toBe("bradapp.admin@gmail.com");
     expect(res.user.role).toBe("admin");
@@ -39,13 +33,10 @@ describe("auth API sample fallback", () => {
   });
 
   it("also accepts the undotted bradappadmin alias on sample auth", async () => {
-    const password = process.env.TEST_BRAD_PASSWORD;
-    if (!password) return;
-
     const api = await import("./api");
     const res = await api.signIn({
       email: "bradappadmin@gmail.com",
-      password,
+      password: "unused-on-sample-bay",
     });
     expect(res.user.email).toBe("bradapp.admin@gmail.com");
   });
