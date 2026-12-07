@@ -5,6 +5,11 @@ import {
   sampleModels,
   searchSampleCars,
 } from "./catalogue-seed";
+import {
+  clearSampleSession,
+  loadSampleSession,
+  sampleSignIn,
+} from "./sample-auth";
 import type { User } from "./types";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
@@ -23,7 +28,13 @@ export function getCatalogueSource(): CatalogueSource {
   return lastCatalogueSource;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+type ParsedFetch = {
+  ok: boolean;
+  status: number;
+  body: unknown;
+};
+
+async function parseFetch(path: string, init?: RequestInit): Promise<ParsedFetch> {
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
     headers: {
@@ -43,12 +54,51 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
   }
 
-  if (!response.ok) {
-    const err = (body ?? {}) as ApiErrorBody;
+  return { ok: response.ok, status: response.status, body };
+}
+
+function isJsonObject(body: unknown): body is Record<string, unknown> {
+  return body != null && typeof body === "object";
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const { ok, body } = await parseFetch(path, init);
+
+  if (!ok) {
+    const err = (isJsonObject(body) ? body : {}) as ApiErrorBody;
     throw new Error(err.message ?? "Request failed");
   }
 
+  if (!isJsonObject(body)) {
+    throw new Error("Request failed");
+  }
+
   return body as T;
+}
+
+/** Live API reachable with a real JSON body; otherwise treat as static-host miss. */
+type AuthAttempt<T> =
+  | { kind: "ok"; data: T }
+  | { kind: "reject"; message: string }
+  | { kind: "unreachable" };
+
+async function attemptAuthRequest<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<AuthAttempt<T>> {
+  try {
+    const { ok, body } = await parseFetch(path, init);
+    if (!isJsonObject(body)) {
+      return { kind: "unreachable" };
+    }
+    if (!ok) {
+      const err = body as ApiErrorBody;
+      return { kind: "reject", message: err.message ?? "Request failed" };
+    }
+    return { kind: "ok", data: body as T };
+  } catch {
+    return { kind: "unreachable" };
+  }
 }
 
 /**
@@ -101,22 +151,48 @@ export type DailyLoginStatus = {
   streakMilestones?: DailyLoginStreakMilestone[];
 };
 
-export function signIn(input: {
+export async function signIn(input: {
   email: string;
   password: string;
 }): Promise<{ user: User; dailyLogin?: DailyLoginStatus }> {
-  return request("/auth/signin", {
+  const attempt = await attemptAuthRequest<{ user: User; dailyLogin?: DailyLoginStatus }>(
+    "/auth/signin",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  if (attempt.kind === "ok") {
+    clearSampleSession();
+    return attempt.data;
+  }
+  if (attempt.kind === "reject") {
+    throw new Error(attempt.message);
+  }
+  // Static publish / no API — Brad sample bay sign-in.
+  return sampleSignIn(input.email, input.password);
+}
+
+export async function signOut(): Promise<{ ok: boolean }> {
+  clearSampleSession();
+  const attempt = await attemptAuthRequest<{ ok: boolean }>("/auth/signout", {
     method: "POST",
-    body: JSON.stringify(input),
   });
+  if (attempt.kind === "ok") return attempt.data;
+  return { ok: true };
 }
 
-export function signOut(): Promise<{ ok: boolean }> {
-  return request("/auth/signout", { method: "POST" });
-}
-
-export function fetchMe(): Promise<{ user: User; dailyLogin: DailyLoginStatus }> {
-  return request("/auth/me");
+export async function fetchMe(): Promise<{ user: User; dailyLogin: DailyLoginStatus }> {
+  const attempt = await attemptAuthRequest<{ user: User; dailyLogin: DailyLoginStatus }>(
+    "/auth/me",
+  );
+  if (attempt.kind === "ok") {
+    clearSampleSession();
+    return attempt.data;
+  }
+  const sample = loadSampleSession();
+  if (sample) return sample;
+  throw new Error(attempt.kind === "reject" ? attempt.message : "Request failed");
 }
 
 export function fetchDailyBonus(): Promise<{ dailyLogin: DailyLoginStatus }> {

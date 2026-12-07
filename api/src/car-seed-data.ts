@@ -61,6 +61,8 @@ export const SEED_CAR_MODELS: SeedCarModel[] = [
   { make: "Nissan", model: "Leaf", trimName: "N-Connecta", bodyType: "Hatchback", fuel: "Electric", drivetrain: "FWD", doors: 5, seats: 5, bhp: 148, topSpeedMph: 90, zeroToSixtySecs: 7.9 },
   { make: "Tesla", model: "Model 3", trimName: "Long Range", bodyType: "Saloon", fuel: "Electric", drivetrain: "AWD", doors: 4, seats: 5, bhp: 346, topSpeedMph: 145, zeroToSixtySecs: 4.2 },
   { make: "Tesla", model: "Model Y", trimName: "Long Range", bodyType: "SUV", fuel: "Electric", drivetrain: "AWD", doors: 5, seats: 5, bhp: 384, topSpeedMph: 135, zeroToSixtySecs: 4.8 },
+  /** 2026 Roadster — cold-gas thruster “flying” package in the bay as play stock. */
+  { make: "Tesla", model: "Roadster", trimName: "Founders Series", bodyType: "Convertible", fuel: "Electric", drivetrain: "AWD", doors: 2, seats: 4, bhp: 1000, topSpeedMph: 250, zeroToSixtySecs: 1.1 },
   { make: "Mini", model: "Cooper", trimName: "Classic", bodyType: "Hatchback", fuel: "Petrol", drivetrain: "FWD", doors: 3, seats: 4, bhp: 136, topSpeedMph: 130, zeroToSixtySecs: 8.1 },
   { make: "Mini", model: "Countryman", trimName: "C Exclusive", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 168, topSpeedMph: 132, zeroToSixtySecs: 8.3 },
   { make: "Mazda", model: "MX-5", trimName: "Sport 2.0", bodyType: "Convertible", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 184, topSpeedMph: 136, zeroToSixtySecs: 6.5 },
@@ -165,27 +167,32 @@ export function buildSeedListings(): SeedListing[] {
   let i = 0;
   for (const car of SEED_CAR_MODELS) {
     const garage = pick(SEED_GARAGES, i);
+    const isRoadster = car.make === "Tesla" && car.model === "Roadster";
     const isPerformance = car.bhp >= 300;
-    const conditionType: "new" | "used" = i % 3 === 0 ? "new" : "used";
-    const year = conditionType === "new" ? 2025 : 2016 + (i % 9);
-    const mileage = conditionType === "new" ? 10 + (i % 40) : 8000 + i * 1700;
+    const conditionType: "new" | "used" = isRoadster || i % 3 === 0 ? "new" : "used";
+    const year = isRoadster ? 2026 : conditionType === "new" ? 2025 : 2016 + (i % 9);
+    const mileage = isRoadster ? 26 : conditionType === "new" ? 10 + (i % 40) : 8000 + i * 1700;
     const baseCoins = isPerformance ? 180 + Math.floor(car.bhp / 4) : 35 + Math.floor(car.bhp / 5);
-    const coinPrice = conditionType === "new" ? baseCoins + 40 : baseCoins;
+    const coinPrice = isRoadster
+      ? 920
+      : conditionType === "new"
+        ? baseCoins + 40
+        : baseCoins;
     listings.push({
       make: car.make,
       model: car.model,
       trimName: car.trimName,
-      garageName: garage.name,
+      garageName: isRoadster ? "Brad's Bay" : garage.name,
       conditionType,
       year,
-      colour: pick(COLOURS, i * 3),
+      colour: isRoadster ? "Storm Grey" : pick(COLOURS, i * 3),
       mileage,
       coinPrice,
       ownerLabel: conditionType === "new" ? "Garage stock" : pick(OWNERS, i + 2),
     });
 
-    // Second listing for popular/performance cars
-    if (isPerformance || i % 4 === 0) {
+    // Second listing for popular/performance cars (Roadster stays a single 2026 floor car)
+    if (!isRoadster && (isPerformance || i % 4 === 0)) {
       const garage2 = pick(SEED_GARAGES, i + 2);
       listings.push({
         make: car.make,
@@ -202,7 +209,7 @@ export function buildSeedListings(): SeedListing[] {
     }
 
     // Third listing on every other performance car for denser garage floors
-    if (isPerformance && i % 2 === 0) {
+    if (!isRoadster && isPerformance && i % 2 === 0) {
       const garage3 = pick(SEED_GARAGES, i + 4);
       listings.push({
         make: car.make,

@@ -49,4 +49,16 @@ describe("catalogue-seed sample bay", () => {
     expect(found?.garageTagline).toBeTruthy();
     expect(sampleListing(999_999)).toBeNull();
   });
+
+  it("includes the 2026 Tesla Roadster flying-bay stock", () => {
+    const roadsters = buildSampleListings().filter(
+      (l) => l.make === "Tesla" && l.model === "Roadster",
+    );
+    expect(roadsters.length).toBeGreaterThan(0);
+    expect(roadsters.every((l) => l.year === 2026)).toBe(true);
+    expect(roadsters[0]?.trimName).toMatch(/Founders/i);
+    expect(roadsters[0]?.coinPrice).toBeGreaterThan(0);
+    const search = searchSampleCars({ make: "Tesla", model: "Roadster", q: "Roadster" });
+    expect(search.total).toBeGreaterThan(0);
+  });
 });
