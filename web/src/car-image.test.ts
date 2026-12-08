@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  carStudioCustomer,
   carStudioImageUrl,
   carStudioSvgDataUrl,
   paintOptionsFor,
   resolveStudioCarTokens,
+  STUDIO_BACKGROUND_COLOR,
   STUDIO_PAINT_COLOURS,
   usesLicensedCarStudio,
 } from "./car-image";
@@ -86,8 +88,9 @@ describe("resolveStudioCarTokens", () => {
 });
 
 describe("carStudioImageUrl", () => {
-  it("uses watermark-free white-studio SVG when no licensed customer is set", () => {
+  it("uses photoreal Imagin CDN on a uniform white studio when no licensed customer is set", () => {
     expect(usesLicensedCarStudio()).toBe(false);
+    expect(carStudioCustomer()).toBe("img");
     const url = carStudioImageUrl({
       make: "Audi",
       model: "RS6",
@@ -96,15 +99,17 @@ describe("carStudioImageUrl", () => {
       year: 2019,
       width: 400,
     });
-    expect(url).toMatch(/^data:image\/svg\+xml/);
-    expect(url).not.toContain("cdn.imagin.studio");
-    expect(url).not.toContain("customer=img");
-    const decoded = decodeURIComponent(url!.replace(/^data:image\/svg\+xml;charset=utf-8,/, ""));
-    expect(decoded).toContain("#ffffff");
-    expect(decoded).toContain("#dc2626");
+    expect(url).toContain("cdn.imagin.studio/getImage?");
+    expect(url).toContain("customer=img");
+    expect(url).toContain(`backgroundColor=${encodeURIComponent(STUDIO_BACKGROUND_COLOR)}`);
+    expect(url).toContain("make=audi");
+    expect(url).toContain("modelFamily=a6");
+    expect(url).toContain("modelRange=rs6");
+    expect(url).toContain("paintDescription=Red");
+    expect(url).not.toMatch(/^data:image\/svg\+xml/);
   });
 
-  it("builds the same SVG helper for UK make aliases and paint", () => {
+  it("builds the SVG helper for paint-accurate white-studio fallbacks", () => {
     const url = carStudioSvgDataUrl({
       make: "Vauxhall",
       model: "Corsa",
@@ -114,6 +119,7 @@ describe("carStudioImageUrl", () => {
     expect(url).toMatch(/^data:image\/svg\+xml/);
     const decoded = decodeURIComponent(url.replace(/^data:image\/svg\+xml;charset=utf-8,/, ""));
     expect(decoded).toContain("#2563eb");
+    expect(decoded).toContain("#ffffff");
   });
 
   it("exposes a curated paint list that the studio helper accepts", () => {
@@ -125,11 +131,12 @@ describe("carStudioImageUrl", () => {
     expect(paintOptionsFor("Custom Blue")).toContain("Racing Red");
     for (const colour of STUDIO_PAINT_COLOURS) {
       const url = carStudioImageUrl({ make: "BMW", model: "M3", colour, bodyType: "Saloon" });
-      expect(url).toMatch(/^data:image\/svg\+xml/);
+      expect(url).toContain("cdn.imagin.studio/getImage?");
+      expect(url).toContain(`backgroundColor=${encodeURIComponent(STUDIO_BACKGROUND_COLOR)}`);
     }
   });
 
-  it("still renders Ferrari via white-studio SVG (no covered-car Imagin stub)", () => {
+  it("still renders Ferrari via white-studio SVG on the free tier (no covered-car stub)", () => {
     const url = carStudioImageUrl({
       make: "Ferrari",
       model: "SF90 Stradale",

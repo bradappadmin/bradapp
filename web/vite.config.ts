@@ -32,7 +32,7 @@ function apiProxy(): ProxyOptions {
 /**
  * Licensed Imagin customer for watermark-free photoreal studio CDN.
  * Prefer IMAGIN_STUDIO_CUSTOMER (bindable publish secret) over VITE_CAR_IMAGE_CUSTOMER.
- * Never fall back to free `img` — that always watermarks.
+ * Empty string → runtime uses free `customer=img` (photoreal, uniform white studio; may brand).
  */
 function imaginStudioCustomer(): string {
   const fromBind = process.env.IMAGIN_STUDIO_CUSTOMER?.trim() ?? "";

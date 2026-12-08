@@ -119,7 +119,7 @@ describe("AdminInventoryPage listing paint", () => {
 
     expect(await screen.findByRole("heading", { name: "Cars & garages" })).toBeInTheDocument();
     const thumb = await screen.findByRole("img", { name: /Audi RS6 in Midnight Black/i });
-    expect(thumb.getAttribute("src") ?? "").toMatch(/data:image\/svg\+xml/);
+    expect(thumb.getAttribute("src") ?? "").toContain("cdn.imagin.studio");
 
     const openListing = screen.getByRole("link", { name: "Open listing 42" });
     expect(openListing).toHaveAttribute("href", "/cars/42");
@@ -129,8 +129,8 @@ describe("AdminInventoryPage listing paint", () => {
     await user.selectOptions(paint, "Racing Red");
 
     const redThumb = await screen.findByRole("img", { name: /Audi RS6 in Racing Red/i });
-    expect(redThumb.getAttribute("src") ?? "").toMatch(/data:image\/svg\+xml/);
-    expect(decodeURIComponent(redThumb.getAttribute("src") ?? "")).toContain("#dc2626");
+    expect(redThumb.getAttribute("src") ?? "").toContain("cdn.imagin.studio");
+    expect(decodeURIComponent(redThumb.getAttribute("src") ?? "")).toContain("paintDescription=Red");
 
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(api.patchAdminListing).toHaveBeenCalledWith(42, {

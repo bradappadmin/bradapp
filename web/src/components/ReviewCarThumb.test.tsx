@@ -17,7 +17,7 @@ describe("ReviewCarThumb", () => {
     );
 
     const img = screen.getByRole("img", { name: /Ford Focus ST in Midnight Black/i });
-    expect(img.getAttribute("src") ?? "").toMatch(/data:image\/svg\+xml/);
+    expect(img.getAttribute("src") ?? "").toContain("cdn.imagin.studio");
   });
 
   it("uses linked listing paint and year for a realistic studio thumb", () => {
@@ -36,6 +36,6 @@ describe("ReviewCarThumb", () => {
 
     const img = screen.getByRole("img", { name: /Porsche 911 GT3 in Racing Red/i });
     const src = img.getAttribute("src") ?? "";
-    expect(src).toMatch(/data:image\/svg\+xml/);
+    expect(src).toContain("cdn.imagin.studio");
   });
 });

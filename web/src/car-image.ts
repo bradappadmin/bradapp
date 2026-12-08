@@ -1,8 +1,15 @@
 /** Studio car renders for listing cards/heroes.
- * Licensed Imagin customer → photoreal CDN (no demo watermark).
- * Otherwise → self-hosted white-studio SVG data URL (never free Imagin; that watermarks).
+ * Always prefer photoreal Imagin CDN on a uniform white studio background.
+ * Licensed customer (`IMAGIN_STUDIO_CUSTOMER` / `VITE_CAR_IMAGE_CUSTOMER`) → no demo watermark.
+ * Otherwise free `customer=img` (photoreal, may show Imagin demo branding).
+ * SVG is reserved for Ferrari on the free tier and as a load-error fallback in CarVisual.
  */
 import { carBodyArt, carPaint } from "./car-visuals";
+
+/** Uniform studio backdrop for every photoreal car (RGBA). */
+export const STUDIO_BACKGROUND_COLOR = "255,255,255,255";
+
+const FREE_IMAGIN_CUSTOMER = "img";
 
 
 /** Listing paint names the studio helper maps to Imagin paintDescription. */
@@ -208,26 +215,34 @@ export type CarImageInput = {
 };
 
 /**
- * Builds a watermark-free white-studio image URL for a real make/model.
- * - Licensed Imagin customer (`IMAGIN_STUDIO_CUSTOMER` / `VITE_CAR_IMAGE_CUSTOMER`,
- *   injected at build) → photoreal CDN (white bg, no demo watermark).
- * - Otherwise → original SVG studio data URL (never free `customer=img`, which watermarks).
+ * Builds a photoreal white-studio image URL for a real make/model.
+ * Licensed customer when set; otherwise free Imagin `img` so cards stay photographic
+ * and share the same studio backdrop (not cartoon SVG silhouettes).
  */
 export function carStudioImageUrl(input: CarImageInput): string | null {
-  if (usesLicensedCarStudio()) {
-    return licensedImaginStudioUrl(input);
+  // Free Imagin often fails / stubs Ferrari — keep SVG until a licensed customer is set.
+  if (!usesLicensedCarStudio() && normalizeMake(input.make) === "ferrari") {
+    return carStudioSvgDataUrl(input);
   }
-  return carStudioSvgDataUrl(input);
+  return imaginStudioUrl(input, carStudioCustomer());
+}
+
+/** Active Imagin customer — licensed when configured, else free `img`. */
+export function carStudioCustomer(): string {
+  const customer = (import.meta.env.VITE_CAR_IMAGE_CUSTOMER as string | undefined)?.trim();
+  if (customer && customer !== FREE_IMAGIN_CUSTOMER) {
+    return customer;
+  }
+  return FREE_IMAGIN_CUSTOMER;
 }
 
 /** True when studio URLs use a licensed Imagin customer (demo watermark / plate branding off). */
 export function usesLicensedCarStudio(): boolean {
   const customer = (import.meta.env.VITE_CAR_IMAGE_CUSTOMER as string | undefined)?.trim();
-  return Boolean(customer && customer !== "img");
+  return Boolean(customer && customer !== FREE_IMAGIN_CUSTOMER);
 }
 
-function licensedImaginStudioUrl(input: CarImageInput): string {
-  const customer = (import.meta.env.VITE_CAR_IMAGE_CUSTOMER as string).trim();
+function imaginStudioUrl(input: CarImageInput, customer: string): string {
   const tokens = resolveStudioCarTokens(input);
   const params = new URLSearchParams({
     customer,
@@ -236,7 +251,7 @@ function licensedImaginStudioUrl(input: CarImageInput): string {
     angle: input.angle ?? "23",
     zoomType: "fullscreen",
     width: String(input.width ?? 800),
-    backgroundColor: "255,255,255,255",
+    backgroundColor: STUDIO_BACKGROUND_COLOR,
     fileType: "webp",
   });
   if (tokens.modelRange) params.set("modelRange", tokens.modelRange);
