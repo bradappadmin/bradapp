@@ -87,6 +87,8 @@ export const SEED_CAR_MODELS: SeedCarModel[] = [
   { make: "Tesla", model: "Model X", trimName: "Plaid", bodyType: "SUV", fuel: "Electric", drivetrain: "AWD", doors: 5, seats: 6, bhp: 1020, topSpeedMph: 163, zeroToSixtySecs: 2.5 },
   { make: "Tesla", model: "Cybertruck", trimName: "Cyberbeast", bodyType: "Pickup", fuel: "Electric", drivetrain: "AWD", doors: 4, seats: 5, bhp: 845, topSpeedMph: 130, zeroToSixtySecs: 2.6 },
   { make: "Tesla", model: "Roadster", trimName: "Founders Series", bodyType: "Convertible", fuel: "Electric", drivetrain: "AWD", doors: 2, seats: 4, bhp: 1000, topSpeedMph: 250, zeroToSixtySecs: 1.1 },
+  /** Next-gen Roadster with the theatrical SpaceX “cold-gas thruster” flying-car package. */
+  { make: "Tesla", model: "Roadster", trimName: "SpaceX Flying Car", bodyType: "Convertible", fuel: "Electric", drivetrain: "AWD", doors: 2, seats: 4, bhp: 1400, topSpeedMph: 250, zeroToSixtySecs: 1.05 },
   { make: "Mini", model: "Cooper", trimName: "Classic", bodyType: "Hatchback", fuel: "Petrol", drivetrain: "FWD", doors: 3, seats: 4, bhp: 136, topSpeedMph: 130, zeroToSixtySecs: 8.1 },
   { make: "Mini", model: "Countryman", trimName: "C Exclusive", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 168, topSpeedMph: 132, zeroToSixtySecs: 8.3 },
   { make: "Mazda", model: "MX-5", trimName: "Sport 2.0", bodyType: "Convertible", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 184, topSpeedMph: 136, zeroToSixtySecs: 6.5 },
@@ -537,6 +539,47 @@ export const SEED_CAR_MODELS: SeedCarModel[] = [
   { make: "De Tomaso", model: "Pantera", trimName: "L", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 330, topSpeedMph: 160, zeroToSixtySecs: 5.5, classicYear: 1973 },
   { make: "Iso", model: "Grifo", trimName: "IR-8", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 350, topSpeedMph: 160, zeroToSixtySecs: 6.0, classicYear: 1970 },
   { make: "Facel", model: "Vega", trimName: "HK500", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 360, topSpeedMph: 147, zeroToSixtySecs: 7.5, classicYear: 1960 },
+  // Aston Martin shelf — including a 1970 DB5 bay car
+  { make: "Aston Martin", model: "DB5", trimName: "1970 Coupe", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 282, topSpeedMph: 145, zeroToSixtySecs: 7.0, classicYear: 1970 },
+  { make: "Aston Martin", model: "DB5", trimName: "Volante", bodyType: "Convertible", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 282, topSpeedMph: 142, zeroToSixtySecs: 7.3, classicYear: 1965 },
+  { make: "Aston Martin", model: "DB7", trimName: "Vantage Coupe", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 420, topSpeedMph: 185, zeroToSixtySecs: 4.9, classicYear: 2000 },
+  { make: "Aston Martin", model: "DB9", trimName: "Coupe", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 450, topSpeedMph: 186, zeroToSixtySecs: 4.7, classicYear: 2005 },
+  { make: "Aston Martin", model: "Rapide", trimName: "S", bodyType: "Saloon", fuel: "Petrol", drivetrain: "RWD", doors: 4, seats: 4, bhp: 550, topSpeedMph: 190, zeroToSixtySecs: 4.4, classicYear: 2014 },
+  { make: "Aston Martin", model: "Virage", trimName: "Coupe", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 490, topSpeedMph: 186, zeroToSixtySecs: 4.6, classicYear: 2011 },
+  { make: "Aston Martin", model: "V12 Vantage", trimName: "S", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 565, topSpeedMph: 205, zeroToSixtySecs: 3.7, classicYear: 2013 },
+  { make: "Aston Martin", model: "One-77", trimName: "Coupe", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 750, topSpeedMph: 220, zeroToSixtySecs: 3.5, classicYear: 2011 },
+  { make: "Aston Martin", model: "DBS", trimName: "Zagato Centennial", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 510, topSpeedMph: 191, zeroToSixtySecs: 4.2, classicYear: 2013 },
+  { make: "Aston Martin", model: "V8 Vantage", trimName: "Roadster", bodyType: "Convertible", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 420, topSpeedMph: 180, zeroToSixtySecs: 4.8, classicYear: 2008 },
+  { make: "Aston Martin", model: "DB12", trimName: "Volante", bodyType: "Convertible", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 671, topSpeedMph: 202, zeroToSixtySecs: 3.6 },
+  { make: "Aston Martin", model: "DBS", trimName: "770 Ultimate", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 759, topSpeedMph: 211, zeroToSixtySecs: 3.3 },
+  // Porsche 911 eras — air-cooled through 992
+  { make: "Porsche", model: "911", trimName: "T 2.4", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 130, topSpeedMph: 128, zeroToSixtySecs: 8.0, classicYear: 1972 },
+  { make: "Porsche", model: "911", trimName: "E 2.4", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 165, topSpeedMph: 137, zeroToSixtySecs: 7.2, classicYear: 1972 },
+  { make: "Porsche", model: "911", trimName: "S 2.4", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 190, topSpeedMph: 144, zeroToSixtySecs: 6.6, classicYear: 1972 },
+  { make: "Porsche", model: "911", trimName: "Carrera 3.0", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 200, topSpeedMph: 146, zeroToSixtySecs: 6.3, classicYear: 1977 },
+  { make: "Porsche", model: "911", trimName: "Speedster", bodyType: "Convertible", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 217, topSpeedMph: 140, zeroToSixtySecs: 6.0, classicYear: 1989 },
+  { make: "Porsche", model: "911", trimName: "964 Carrera 2", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 250, topSpeedMph: 162, zeroToSixtySecs: 5.5, classicYear: 1990 },
+  { make: "Porsche", model: "911", trimName: "964 Turbo", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 320, topSpeedMph: 168, zeroToSixtySecs: 4.8, classicYear: 1991 },
+  { make: "Porsche", model: "911", trimName: "993 Carrera", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 272, topSpeedMph: 168, zeroToSixtySecs: 5.3, classicYear: 1995 },
+  { make: "Porsche", model: "911", trimName: "993 Turbo", bodyType: "Coupe", fuel: "Petrol", drivetrain: "AWD", doors: 2, seats: 4, bhp: 408, topSpeedMph: 180, zeroToSixtySecs: 4.2, classicYear: 1996 },
+  { make: "Porsche", model: "911", trimName: "996 Carrera", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 300, topSpeedMph: 177, zeroToSixtySecs: 5.0, classicYear: 2001 },
+  { make: "Porsche", model: "911", trimName: "996 GT3", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 381, topSpeedMph: 190, zeroToSixtySecs: 4.3, classicYear: 2003 },
+  { make: "Porsche", model: "911", trimName: "997 Carrera S", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 355, topSpeedMph: 182, zeroToSixtySecs: 4.6, classicYear: 2007 },
+  { make: "Porsche", model: "911", trimName: "997 GT3 RS", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 415, topSpeedMph: 192, zeroToSixtySecs: 4.0, classicYear: 2007 },
+  { make: "Porsche", model: "911", trimName: "997 Turbo", bodyType: "Coupe", fuel: "Petrol", drivetrain: "AWD", doors: 2, seats: 4, bhp: 480, topSpeedMph: 193, zeroToSixtySecs: 3.7, classicYear: 2007 },
+  { make: "Porsche", model: "911", trimName: "991 Carrera S", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 400, topSpeedMph: 188, zeroToSixtySecs: 4.1, classicYear: 2013 },
+  { make: "Porsche", model: "911", trimName: "991 GT3 RS", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 500, topSpeedMph: 193, zeroToSixtySecs: 3.3, classicYear: 2016 },
+  { make: "Porsche", model: "911", trimName: "991 Turbo S", bodyType: "Coupe", fuel: "Petrol", drivetrain: "AWD", doors: 2, seats: 4, bhp: 580, topSpeedMph: 205, zeroToSixtySecs: 2.9, classicYear: 2014 },
+  { make: "Porsche", model: "911", trimName: "992 Carrera GTS", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 473, topSpeedMph: 193, zeroToSixtySecs: 3.4 },
+  { make: "Porsche", model: "911", trimName: "992 GT3 RS", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 518, topSpeedMph: 184, zeroToSixtySecs: 3.0 },
+  { make: "Porsche", model: "911", trimName: "992 Sport Classic", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 543, topSpeedMph: 196, zeroToSixtySecs: 3.7 },
+  { make: "Porsche", model: "911", trimName: "Dakar", bodyType: "Coupe", fuel: "Petrol", drivetrain: "AWD", doors: 2, seats: 4, bhp: 473, topSpeedMph: 149, zeroToSixtySecs: 3.2 },
+  { make: "Porsche", model: "911", trimName: "S/T", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 518, topSpeedMph: 186, zeroToSixtySecs: 3.3 },
+  { make: "Porsche", model: "911", trimName: "Carrera T", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 4, bhp: 378, topSpeedMph: 181, zeroToSixtySecs: 4.3 },
+  { make: "Porsche", model: "911", trimName: "GTS Cabriolet", bodyType: "Convertible", fuel: "Petrol", drivetrain: "AWD", doors: 2, seats: 4, bhp: 473, topSpeedMph: 192, zeroToSixtySecs: 3.5 },
+  { make: "Porsche", model: "911", trimName: "GT2 RS", bodyType: "Coupe", fuel: "Petrol", drivetrain: "RWD", doors: 2, seats: 2, bhp: 690, topSpeedMph: 211, zeroToSixtySecs: 2.7 },
+  { make: "Porsche", model: "911", trimName: "Turbo Cabriolet", bodyType: "Convertible", fuel: "Petrol", drivetrain: "AWD", doors: 2, seats: 4, bhp: 572, topSpeedMph: 199, zeroToSixtySecs: 2.8 },
+  { make: "Porsche", model: "911", trimName: "Safari", bodyType: "Coupe", fuel: "Petrol", drivetrain: "AWD", doors: 2, seats: 4, bhp: 444, topSpeedMph: 145, zeroToSixtySecs: 3.8, classicYear: 1991 },
 ];
 
 export const SEED_GARAGES: SeedGarage[] = [
@@ -621,6 +664,7 @@ export function buildSeedListings(): SeedListing[] {
   for (const car of SEED_CAR_MODELS) {
     const garage = pick(SEED_GARAGES, i);
     const isRoadster = car.make === "Tesla" && car.model === "Roadster";
+    const isFlyingRoadster = isRoadster && /flying|spacex/i.test(car.trimName);
     const isClassic = typeof car.classicYear === "number";
     const isPerformance = car.bhp >= 300;
     const conditionType: "new" | "used" =
@@ -635,7 +679,9 @@ export function buildSeedListings(): SeedListing[] {
     const mileage = isClassic
       ? 42000 + i * 900
       : isRoadster
-        ? 26
+        ? isFlyingRoadster
+          ? 12
+          : 26
         : conditionType === "new"
           ? 10 + (i % 40)
           : 8000 + i * 1700;
@@ -643,13 +689,15 @@ export function buildSeedListings(): SeedListing[] {
     const baseCoins = isPerformance
       ? 180 + Math.floor(car.bhp / 4)
       : 35 + Math.floor(car.bhp / 5);
-    const coinPrice = isRoadster
-      ? 920
-      : isClassic
-        ? Math.max(80, baseCoins + classicPremium)
-        : conditionType === "new"
-          ? baseCoins + 40
-          : baseCoins;
+    const coinPrice = isFlyingRoadster
+      ? 999
+      : isRoadster
+        ? 920
+        : isClassic
+          ? Math.max(80, baseCoins + classicPremium)
+          : conditionType === "new"
+            ? baseCoins + 40
+            : baseCoins;
     const classicGarage = pick([...CLASSIC_GARAGE_NAMES], i);
     listings.push({
       make: car.make,
@@ -658,14 +706,16 @@ export function buildSeedListings(): SeedListing[] {
       garageName: isRoadster ? "Brad's Bay" : isClassic ? classicGarage : garage.name,
       conditionType,
       year,
-      colour: isRoadster
-        ? "Storm Grey"
-        : isClassic
-          ? pick(
-              ["British Racing Green", "Racing Red", "Arctic White", "Silver", "Midnight Black"],
-              i,
-            )
-          : pick(COLOURS, i * 3),
+      colour: isFlyingRoadster
+        ? "Plasma Silver"
+        : isRoadster
+          ? "Storm Grey"
+          : isClassic
+            ? pick(
+                ["British Racing Green", "Racing Red", "Arctic White", "Silver", "Midnight Black"],
+                i,
+              )
+            : pick(COLOURS, i * 3),
       mileage,
       coinPrice,
       ownerLabel: conditionType === "new" ? "Garage stock" : pick(OWNERS, i + 2),

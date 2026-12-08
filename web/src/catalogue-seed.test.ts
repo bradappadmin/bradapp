@@ -58,12 +58,13 @@ describe("catalogue-seed sample bay", () => {
     const roadsters = buildSampleListings().filter(
       (l) => l.make === "Tesla" && l.model === "Roadster",
     );
-    expect(roadsters.length).toBeGreaterThan(0);
+    expect(roadsters.length).toBeGreaterThan(1);
     expect(roadsters.every((l) => l.year === 2026)).toBe(true);
-    expect(roadsters[0]?.trimName).toMatch(/Founders/i);
-    expect(roadsters[0]?.coinPrice).toBeGreaterThan(0);
+    expect(roadsters.some((l) => /Founders/i.test(l.trimName))).toBe(true);
+    expect(roadsters.some((l) => /Flying Car/i.test(l.trimName))).toBe(true);
+    expect(roadsters.find((l) => /Flying/i.test(l.trimName))?.coinPrice).toBe(999);
     const search = searchSampleCars({ make: "Tesla", model: "Roadster", q: "Roadster" });
-    expect(search.total).toBeGreaterThan(0);
+    expect(search.total).toBeGreaterThan(1);
   });
 
   it("includes vintage classics and a denser Tesla / Aston shelf", () => {
@@ -71,8 +72,14 @@ describe("catalogue-seed sample bay", () => {
     const classic911 = listings.filter(
       (l) => l.make === "Porsche" && l.model === "911" && l.year >= 1970 && l.year <= 1979,
     );
-    expect(classic911.length).toBeGreaterThan(0);
-    expect(listings.filter((l) => l.make === "Aston Martin").length).toBeGreaterThan(5);
+    expect(classic911.length).toBeGreaterThan(5);
+    expect(listings.filter((l) => l.make === "Porsche" && l.model === "911").length).toBeGreaterThan(
+      20,
+    );
+    expect(listings.some((l) => l.make === "Aston Martin" && l.model === "DB5" && l.year === 1970)).toBe(
+      true,
+    );
+    expect(listings.filter((l) => l.make === "Aston Martin").length).toBeGreaterThan(15);
     expect(listings.filter((l) => l.make === "Tesla").length).toBeGreaterThan(5);
     expect(sampleModels("Jeep")).toContain("Wrangler");
     expect(sampleModels("Lexus")).toContain("LC");
