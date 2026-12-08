@@ -9,6 +9,7 @@ import {
   clearSampleSession,
   loadSampleSession,
   sampleSignIn,
+  sampleSignUp,
 } from "./sample-auth";
 import type { User } from "./types";
 
@@ -87,8 +88,9 @@ async function attemptAuthRequest<T>(
   init?: RequestInit,
 ): Promise<AuthAttempt<T>> {
   try {
-    const { ok, body } = await parseFetch(path, init);
-    if (!isJsonObject(body)) {
+    const { ok, status, body } = await parseFetch(path, init);
+    // Static publish hosts often answer API POSTs with 405 / SPA HTML — no live API.
+    if (status === 404 || status === 405 || !isJsonObject(body)) {
       return { kind: "unreachable" };
     }
     if (!ok) {
@@ -121,16 +123,25 @@ async function catalogueRequest<T>(path: string, sample: () => T): Promise<T> {
   }
 }
 
-export function signUp(input: {
+export async function signUp(input: {
   email: string;
   password: string;
   displayName: string;
   inviteCode?: string;
 }): Promise<{ user: User }> {
-  return request("/auth/signup", {
+  const attempt = await attemptAuthRequest<{ user: User }>("/auth/signup", {
     method: "POST",
     body: JSON.stringify(input),
   });
+  if (attempt.kind === "ok") {
+    clearSampleSession();
+    return attempt.data;
+  }
+  if (attempt.kind === "reject") {
+    throw new Error(attempt.message);
+  }
+  // Static publish / no API — in-tab sample member (no password stored).
+  return sampleSignUp(input);
 }
 
 export function fetchSignupOptions(): Promise<{ requireInviteCode: boolean }> {

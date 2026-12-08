@@ -83,6 +83,11 @@ export function SignUpPage() {
       }
     >
       <div className="play-panel rounded-md border p-4 sm:p-5">
+        <p className="mb-4 text-sm leading-relaxed text-steel">
+          On the public sample bay (no live API), signup opens a member session in this browser tab
+          only — passwords are not stored in the app. Use Sign in again with the same email in this
+          tab, or enter the sample bay as Brad from Sign in.
+        </p>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
             Display name

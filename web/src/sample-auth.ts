@@ -25,6 +25,9 @@ const SAMPLE_BRAD_EMAIL_ALIASES = new Set([
   "bradappadmin@gmail.com",
 ]);
 
+/** Matches api DEFAULT_MEMBER_STARTING_COINS for the static sample bay. */
+export const SAMPLE_MEMBER_STARTING_COINS = 250;
+
 export const SAMPLE_BRAD_USER: User = {
   id: 1,
   email: SAMPLE_BRAD_EMAIL,
@@ -36,6 +39,10 @@ export const SAMPLE_BRAD_USER: User = {
 
 /** In-memory only — never restore admin from localStorage. */
 let activeSampleUser: User | null = null;
+
+/** Members created via sample signup in this tab (sign-in can reopen them). */
+const sampleMembers = new Map<string, User>();
+let nextSampleMemberId = 100;
 
 function todayClaimDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -69,6 +76,12 @@ export function clearSampleSession(): void {
   activeSampleUser = null;
 }
 
+/** Test helper — clears sample members registered in this tab. */
+export function clearSampleMembers(): void {
+  sampleMembers.clear();
+  nextSampleMemberId = 100;
+}
+
 export function loadSampleSession(): {
   user: User;
   dailyLogin: SampleDailyLogin;
@@ -90,15 +103,65 @@ export function enterSampleBayAsBrad(): {
 }
 
 /**
+ * When the live API is unreachable, create a member in this tab's sample bay.
+ * Password is not stored — demo identity only for static publish hosts.
+ */
+export function sampleSignUp(input: {
+  email: string;
+  password: string;
+  displayName: string;
+}): { user: User } {
+  const email = normalizeSampleEmail(input.email);
+  const displayName = input.displayName.trim().slice(0, 120);
+  if (!email || !email.includes("@")) {
+    throw new Error("Enter a valid email address.");
+  }
+  if (displayName.length < 1) {
+    throw new Error("Enter a display name.");
+  }
+  if (input.password.trim().length < 8) {
+    throw new Error("Password must be at least 8 characters.");
+  }
+  if (isSampleBradEmail(email)) {
+    throw new Error("That email is reserved for Brad. Sign in instead.");
+  }
+  if (sampleMembers.has(email)) {
+    throw new Error("An account with that email already exists in this sample bay. Sign in instead.");
+  }
+
+  const user: User = {
+    id: nextSampleMemberId,
+    email,
+    displayName,
+    bio: "",
+    role: "member",
+    coinBalance: SAMPLE_MEMBER_STARTING_COINS,
+  };
+  nextSampleMemberId += 1;
+  sampleMembers.set(email, user);
+  activeSampleUser = { ...user };
+  return { user: activeSampleUser };
+}
+
+/**
  * When the live API is unreachable, Brad’s email opens the sample bay.
+ * Sample members created this tab can sign back in the same way.
  * Password is not checked against any shipped hash (demo identity only).
  */
 export function sampleSignIn(
   email: string,
   _password: string,
 ): { user: User; dailyLogin: SampleDailyLogin } {
-  if (!isSampleBradEmail(email)) {
-    throw new Error("Email or password is incorrect.");
+  if (isSampleBradEmail(email)) {
+    return enterSampleBayAsBrad();
   }
-  return enterSampleBayAsBrad();
+  const member = sampleMembers.get(normalizeSampleEmail(email));
+  if (member) {
+    activeSampleUser = { ...member };
+    return {
+      user: activeSampleUser,
+      dailyLogin: sampleDailyLogin(member.coinBalance),
+    };
+  }
+  throw new Error("Email or password is incorrect.");
 }
