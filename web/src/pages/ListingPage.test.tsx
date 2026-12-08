@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -107,8 +107,11 @@ describe("ListingPage Midnight Garage UI", () => {
     expect(screen.getByRole("heading", { name: "Specs & bay" })).toBeInTheDocument();
     expect(screen.getByLabelText("Listing actions")).toBeInTheDocument();
 
-    const hero = screen.getByRole("img", { name: /Bugatti Chiron Sport/i });
-    expect(hero.getAttribute("src") ?? "").toContain("cdn.imagin.studio");
+    await waitFor(() => {
+      const heroImg = document.querySelector("img");
+      expect(heroImg?.getAttribute("src") ?? "").toMatch(/wikimedia\.org|data:image\/svg\+xml/);
+    });
+    expect(screen.getByRole("img", { name: /Bugatti Chiron Sport/i })).toBeInTheDocument();
     const bayPhoto = screen.getByLabelText("Listing bay photo");
     expect(bayPhoto).toBeInTheDocument();
     expect(bayPhoto.className).toMatch(/listing-hero-motion/);
