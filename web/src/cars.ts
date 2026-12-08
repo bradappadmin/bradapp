@@ -62,6 +62,10 @@ export type SearchQuery = {
   bhpMin?: string;
   /** Catalogue sort — see `cars-sort` (`price_asc` default). */
   sort?: string;
+  /** Page size for catalogue search (API clamps; sample bay defaults to 40). */
+  limit?: string;
+  /** Result offset for Load more. */
+  offset?: string;
 };
 
 export { CARS_SORT_OPTIONS as SORT_OPTIONS, DEFAULT_CARS_SORT } from "./cars-sort";

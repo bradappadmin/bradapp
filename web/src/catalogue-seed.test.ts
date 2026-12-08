@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildSampleListings,
+  sampleBayDashboardStats,
   sampleCarFilters,
   sampleListing,
   sampleModels,
@@ -75,5 +76,22 @@ describe("catalogue-seed sample bay", () => {
     expect(listings.filter((l) => l.make === "Tesla").length).toBeGreaterThan(5);
     expect(sampleModels("Jeep")).toContain("Wrangler");
     expect(sampleModels("Lexus")).toContain("LC");
+  });
+
+  it("pages search results for Load more", () => {
+    const first = searchSampleCars({ limit: "40", offset: "0" });
+    expect(first.listings.length).toBe(40);
+    expect(first.total).toBeGreaterThan(40);
+    const second = searchSampleCars({ limit: "40", offset: "40" });
+    expect(second.listings.length).toBeGreaterThan(0);
+    expect(second.listings[0]?.id).not.toBe(first.listings[0]?.id);
+  });
+
+  it("exposes bay dashboard stats for home", () => {
+    const stats = sampleBayDashboardStats();
+    expect(stats.listings).toBeGreaterThan(200);
+    expect(stats.makes).toBeGreaterThan(50);
+    expect(stats.garages).toBeGreaterThan(15);
+    expect(stats.classics).toBeGreaterThan(20);
   });
 });

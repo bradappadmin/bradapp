@@ -110,7 +110,7 @@ export function sampleSignUp(input: {
   email: string;
   password: string;
   displayName: string;
-}): { user: User } {
+}): { user: User; dailyLogin: SampleDailyLogin } {
   const email = normalizeSampleEmail(input.email);
   const displayName = input.displayName.trim().slice(0, 120);
   if (!email || !email.includes("@")) {
@@ -140,7 +140,10 @@ export function sampleSignUp(input: {
   nextSampleMemberId += 1;
   sampleMembers.set(email, user);
   activeSampleUser = { ...user };
-  return { user: activeSampleUser };
+  return {
+    user: activeSampleUser,
+    dailyLogin: sampleDailyLogin(activeSampleUser.coinBalance),
+  };
 }
 
 /**

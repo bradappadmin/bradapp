@@ -9,7 +9,7 @@ const fieldClass =
   "w-full rounded-md border border-white/10 bg-bay-panel px-3 py-2.5 text-sm text-mist outline-none ring-lime/40 focus:ring-2";
 
 export function SignInPage() {
-  const { user, loading, setUser } = useAuth();
+  const { user, loading, setUser, refresh } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,6 +27,7 @@ export function SignInPage() {
     try {
       const { user: next } = await api.signIn({ email, password });
       setUser(next);
+      await refresh();
       navigate("/", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in");
@@ -35,10 +36,11 @@ export function SignInPage() {
     }
   }
 
-  function onEnterSampleBay() {
+  async function onEnterSampleBay() {
     setError(null);
     const { user: next } = enterSampleBayAsBrad();
     setUser(next);
+    await refresh();
     navigate("/", { replace: true });
   }
 
@@ -110,7 +112,7 @@ export function SignInPage() {
           </p>
           <button
             type="button"
-            onClick={onEnterSampleBay}
+            onClick={() => void onEnterSampleBay()}
             className="mt-3 w-full rounded-md border border-lime/35 bg-bay-panel/70 px-4 py-2.5 font-display text-sm font-semibold text-lime transition hover:border-lime/60 hover:bg-lime/10"
           >
             Enter sample bay as Brad

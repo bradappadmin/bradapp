@@ -1,5 +1,6 @@
 import type { CarFilters, ListingDetail, ListingSummary, SearchQuery } from "./cars";
 import {
+  sampleBayDashboardStats,
   sampleCarFilters,
   sampleListing,
   sampleModels,
@@ -90,12 +91,25 @@ async function attemptAuthRequest<T>(
   try {
     const { ok, status, body } = await parseFetch(path, init);
     // Static publish hosts often answer API POSTs with 405 / SPA HTML — no live API.
-    if (status === 404 || status === 405 || !isJsonObject(body)) {
+    // Also treat gateway / not-implemented as unreachable so signup can use sample bay.
+    if (
+      status === 404 ||
+      status === 405 ||
+      status === 501 ||
+      status === 502 ||
+      status === 503 ||
+      !isJsonObject(body)
+    ) {
       return { kind: "unreachable" };
     }
     if (!ok) {
       const err = body as ApiErrorBody;
-      return { kind: "reject", message: err.message ?? "Request failed" };
+      const message = err.message ?? err.error ?? "Request failed";
+      // Some static hosts return a JSON shell with Method Not Allowed wording.
+      if (/method not allowed|405/i.test(message)) {
+        return { kind: "unreachable" };
+      }
+      return { kind: "reject", message };
     }
     return { kind: "ok", data: body as T };
   } catch {
@@ -128,11 +142,14 @@ export async function signUp(input: {
   password: string;
   displayName: string;
   inviteCode?: string;
-}): Promise<{ user: User }> {
-  const attempt = await attemptAuthRequest<{ user: User }>("/auth/signup", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+}): Promise<{ user: User; dailyLogin?: DailyLoginStatus }> {
+  const attempt = await attemptAuthRequest<{ user: User; dailyLogin?: DailyLoginStatus }>(
+    "/auth/signup",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
   if (attempt.kind === "ok") {
     clearSampleSession();
     return attempt.data;
@@ -343,6 +360,21 @@ function toQuery(params: SearchQuery): string {
 
 export function fetchCarFilters(): Promise<{ filters: CarFilters }> {
   return catalogueRequest("/cars/filters", () => ({ filters: sampleCarFilters() }));
+}
+
+export type BayDashboardStats = {
+  listings: number;
+  makes: number;
+  models: number;
+  garages: number;
+  classics: number;
+  yearMin: number;
+  yearMax: number;
+};
+
+/** Catalogue depth for the home bay dashboard (sample or live when the route exists). */
+export function fetchBayDashboardStats(): Promise<BayDashboardStats> {
+  return catalogueRequest("/cars/dashboard-stats", () => sampleBayDashboardStats());
 }
 
 export function searchCars(

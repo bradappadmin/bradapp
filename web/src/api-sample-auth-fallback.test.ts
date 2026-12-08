@@ -65,4 +65,24 @@ describe("auth API sample fallback", () => {
     expect(again.user.email).toBe("shoo0204@gmail.com");
     expect(again.user.displayName).toBe("Shoo (Daddy)");
   });
+
+  it("creates a sample member when signup JSON says Method Not Allowed", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ message: "Method Not Allowed" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+    const api = await import("./api");
+    const res = await api.signUp({
+      email: "shoo-json@gmail.com",
+      password: "long-enough",
+      displayName: "Shoo JSON",
+    });
+    expect(res.user.email).toBe("shoo-json@gmail.com");
+    expect(res.user.role).toBe("member");
+  });
 });

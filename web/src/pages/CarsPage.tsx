@@ -100,9 +100,12 @@ export function CarsPage() {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [comparePicks, setComparePicks] = useState<ComparePick[]>([]);
   const [sampleBay, setSampleBay] = useState(false);
+  const pageSize = 40;
+  const hasMore = listings.length < total;
 
   const draft = useMemo(() => queryFromParams(searchParams), [searchParams]);
   const [form, setForm] = useState<SearchQuery>(draft);
@@ -166,9 +169,14 @@ export function CarsPage() {
     let cancelled = false;
     async function runSearch() {
       setLoading(true);
+      setLoadingMore(false);
       setError(null);
       try {
-        const res = await api.searchCars(draft);
+        const res = await api.searchCars({
+          ...draft,
+          limit: String(pageSize),
+          offset: "0",
+        });
         if (!cancelled) {
           setListings(res.listings);
           setTotal(res.total);
@@ -189,6 +197,30 @@ export function CarsPage() {
       cancelled = true;
     };
   }, [draft]);
+
+  async function onLoadMore() {
+    if (loading || loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setError(null);
+    try {
+      const res = await api.searchCars({
+        ...draft,
+        limit: String(pageSize),
+        offset: String(listings.length),
+      });
+      setTotal(res.total);
+      setListings((prev) => {
+        const seen = new Set(prev.map((l) => l.id));
+        const next = res.listings.filter((l) => !seen.has(l.id));
+        return [...prev, ...next];
+      });
+      setSampleBay(api.getCatalogueSource() === "sample");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load more cars");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   function applyQuery(next: SearchQuery) {
     setForm(next);
@@ -602,9 +634,13 @@ export function CarsPage() {
             <p className="text-sm text-steel">
               {loading
                 ? "Searching…"
-                : `${total.toLocaleString()} listing${total === 1 ? "" : "s"}${
-                    filtersOn ? " match" : " for sale"
-                  }`}
+                : listings.length < total
+                  ? `Showing ${listings.length.toLocaleString()} of ${total.toLocaleString()} listing${
+                      total === 1 ? "" : "s"
+                    }${filtersOn ? " that match" : " for sale"}`
+                  : `${total.toLocaleString()} listing${total === 1 ? "" : "s"}${
+                      filtersOn ? " match" : " for sale"
+                    }`}
             </p>
           </div>
         ) : null}
@@ -636,42 +672,60 @@ export function CarsPage() {
         ) : null}
 
         {listings.length > 0 ? (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {listings.map((listing) => {
-              const selected = comparePicks.some((p) => p.id === listing.id);
-              return (
-                <li key={listing.id} className="bay-rise">
-                  <CarCard
-                    car={listing}
-                    to={`/cars/${listing.id}`}
-                    badge="price"
-                    layout="media"
-                    footer={
-                      <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
-                        <button
-                          type="button"
-                          aria-pressed={selected}
-                          aria-label={selected ? "Remove from compare" : "Add to compare"}
-                          onClick={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            onCompareCard(listing);
-                          }}
-                          className={`rounded-md border px-3 py-1.5 font-display text-xs font-semibold transition ${
-                            selected
-                              ? "border-lime/50 text-lime hover:bg-lime/10"
-                              : "border-white/15 text-steel hover:border-lime/40 hover:text-lime"
-                          }`}
-                        >
-                          {selected ? "In compare" : "Compare"}
-                        </button>
-                      </div>
-                    }
-                  />
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {listings.map((listing) => {
+                const selected = comparePicks.some((p) => p.id === listing.id);
+                return (
+                  <li key={listing.id} className="bay-rise">
+                    <CarCard
+                      car={listing}
+                      to={`/cars/${listing.id}`}
+                      badge="price"
+                      layout="media"
+                      footer={
+                        <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
+                          <button
+                            type="button"
+                            aria-pressed={selected}
+                            aria-label={selected ? "Remove from compare" : "Add to compare"}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              onCompareCard(listing);
+                            }}
+                            className={`rounded-md border px-3 py-1.5 font-display text-xs font-semibold transition ${
+                              selected
+                                ? "border-lime/50 text-lime hover:bg-lime/10"
+                                : "border-white/15 text-steel hover:border-lime/40 hover:text-lime"
+                            }`}
+                          >
+                            {selected ? "In compare" : "Compare"}
+                          </button>
+                        </div>
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+            {hasMore ? (
+              <div className="mt-8 flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  disabled={loadingMore}
+                  onClick={() => void onLoadMore()}
+                  className="bay-cta rounded-md border border-lime/40 bg-bay-panel/70 px-6 py-3 font-display text-sm font-semibold text-lime transition hover:bg-lime/10 disabled:opacity-60"
+                  aria-label="Load more cars"
+                >
+                  {loadingMore ? "Loading more…" : "Load more cars"}
+                </button>
+                <p className="text-xs text-steel">
+                  {Math.max(0, total - listings.length).toLocaleString()} still in the bay
+                </p>
+              </div>
+            ) : null}
+          </>
         ) : null}
 
         <CompareTray picks={comparePicks} onChange={setComparePicks} />

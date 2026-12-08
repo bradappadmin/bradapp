@@ -3,12 +3,13 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api";
 import { useAuth } from "../auth-context";
 import { AuthShell } from "../components/AuthShell";
+import { sampleSignUp } from "../sample-auth";
 
 const fieldClass =
   "w-full rounded-md border border-white/10 bg-bay-panel px-3 py-2.5 text-sm text-mist outline-none ring-lime/40 focus:ring-2";
 
 export function SignUpPage() {
-  const { user, loading, setUser } = useAuth();
+  const { user, loading, setUser, refresh } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const inviteFromUrl = (searchParams.get("invite") ?? "").trim();
@@ -52,13 +53,25 @@ export function SignUpPage() {
     }
     setSubmitting(true);
     try {
-      const { user: next } = await api.signUp({
-        email,
-        password,
-        displayName,
-        inviteCode: inviteCode.trim() || undefined,
-      });
+      let next;
+      try {
+        ({ user: next } = await api.signUp({
+          email,
+          password,
+          displayName,
+          inviteCode: inviteCode.trim() || undefined,
+        }));
+      } catch (err) {
+        // Live static host may still be on a build that surfaces 405 as "Request failed".
+        // Open an in-tab sample member so signup works until that host is republished.
+        const message = err instanceof Error ? err.message : "";
+        if (!/request failed|method not allowed|405|failed to fetch|network/i.test(message)) {
+          throw err;
+        }
+        ({ user: next } = sampleSignUp({ email, password, displayName }));
+      }
       setUser(next);
+      await refresh();
       navigate("/", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign up");

@@ -181,6 +181,14 @@ function toSummary(listing: SeedListingDetail): ListingSummary {
   return summary;
 }
 
+const SAMPLE_PAGE_SIZE = 40;
+
+function parsePageInt(value: string | undefined, fallback: number): number {
+  if (value == null || value === "") return fallback;
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 export function searchSampleCars(params: SearchQuery): {
   total: number;
   limit: number;
@@ -191,13 +199,40 @@ export function searchSampleCars(params: SearchQuery): {
   const matched = allListings()
     .filter((l) => matchesQuery(l, params))
     .sort((a, b) => compareListings(a, b, sort));
-  const limit = 40;
-  const offset = 0;
+  const limit = Math.min(Math.max(parsePageInt(params.limit, SAMPLE_PAGE_SIZE), 1), 100);
+  const offset = Math.max(parsePageInt(params.offset, 0), 0);
   return {
     total: matched.length,
     limit,
     offset,
     listings: matched.slice(offset, offset + limit).map(toSummary),
+  };
+}
+
+/** Snapshot counts for the home bay dashboard. */
+export function sampleBayDashboardStats(): {
+  listings: number;
+  makes: number;
+  models: number;
+  garages: number;
+  classics: number;
+  yearMin: number;
+  yearMax: number;
+} {
+  const listings = allListings();
+  const makes = new Set(listings.map((l) => l.make));
+  const models = new Set(listings.map((l) => `${l.make}|${l.model}`));
+  const garages = new Set(listings.map((l) => l.garageName));
+  const classics = listings.filter((l) => l.year < 1990).length;
+  const years = listings.map((l) => l.year);
+  return {
+    listings: listings.length,
+    makes: makes.size,
+    models: models.size,
+    garages: garages.size,
+    classics,
+    yearMin: years.length ? Math.min(...years) : 0,
+    yearMax: years.length ? Math.max(...years) : 0,
   };
 }
 

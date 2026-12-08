@@ -181,7 +181,11 @@ describe("CarsPage Midnight Garage UI", () => {
 
     await waitFor(() => {
       expect(api.searchCars).toHaveBeenCalledWith(
-        expect.objectContaining({ sort: "price_desc" }),
+        expect.objectContaining({
+          sort: "price_desc",
+          limit: "40",
+          offset: "0",
+        }),
       );
     });
     expect(screen.getByTestId("cars-search-params").textContent).toContain("sort=price_desc");
@@ -189,7 +193,11 @@ describe("CarsPage Midnight Garage UI", () => {
     await user.selectOptions(sort, "name_asc");
     await waitFor(() => {
       expect(api.searchCars).toHaveBeenCalledWith(
-        expect.objectContaining({ sort: "name_asc" }),
+        expect.objectContaining({
+          sort: "name_asc",
+          limit: "40",
+          offset: "0",
+        }),
       );
     });
     expect(screen.getByTestId("cars-search-params").textContent).toContain("sort=name_asc");
@@ -338,5 +346,44 @@ describe("CarsPage Midnight Garage UI", () => {
     // Search / sort stay while compare tray is active.
     expect(screen.getByRole("heading", { name: "Search the bay" })).toBeInTheDocument();
     expect(screen.getByText("Sort the bay")).toBeInTheDocument();
+  });
+
+  it("loads the next page of catalogue results with Load more cars", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.searchCars)
+      .mockResolvedValueOnce({
+        total: 41,
+        limit: 40,
+        offset: 0,
+        listings: [macan],
+      })
+      .mockResolvedValueOnce({
+        total: 41,
+        limit: 40,
+        offset: 1,
+        listings: [focusSt],
+      });
+
+    render(
+      <MemoryRouter initialEntries={["/cars"]}>
+        <AuthProvider>
+          <CarsPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Porsche Macan GTS")).toBeInTheDocument();
+    expect(screen.getByText(/Showing 1 of 41 listings/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Load more cars" })).toBeInTheDocument();
+    expect(screen.getByText(/40 still in the bay/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Load more cars" }));
+    expect(await screen.findByText("Ford Focus ST")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(api.searchCars).toHaveBeenLastCalledWith(
+        expect.objectContaining({ limit: "40", offset: "1" }),
+      );
+    });
+    expect(screen.getByText(/Showing 2 of 41 listings/i)).toBeInTheDocument();
   });
 });

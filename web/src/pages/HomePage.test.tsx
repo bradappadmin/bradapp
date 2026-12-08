@@ -23,6 +23,15 @@ vi.mock("../api", () => ({
   fetchActivity: vi.fn().mockResolvedValue({ items: [] }),
   fetchReviews: vi.fn().mockResolvedValue({ reviews: [] }),
   fetchFeaturedReview: vi.fn().mockResolvedValue({ review: null }),
+  fetchBayDashboardStats: vi.fn().mockResolvedValue({
+    listings: 480,
+    makes: 110,
+    models: 420,
+    garages: 30,
+    classics: 48,
+    yearMin: 1965,
+    yearMax: 2026,
+  }),
 }));
 
 import * as api from "../api";
@@ -502,6 +511,16 @@ describe("HomePage", () => {
     expect(screen.getAllByRole("link", { name: "Reviews" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "Sign in" }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("region", { name: "First visit tips" })).not.toBeInTheDocument();
+    const bayDash = await screen.findByRole("region", { name: "Bay dashboard" });
+    expect(bayDash).toBeInTheDocument();
+    expect(screen.getByText("Bay at a glance")).toBeInTheDocument();
+    expect(screen.getByText(/480 cars · 110 makes · 30 garages/i)).toBeInTheDocument();
+    expect(
+      [...bayDash.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/cars"),
+    ).toBe(true);
+    expect(
+      [...bayDash.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/signup"),
+    ).toBe(true);
   });
 
   it("toasts when the daily login bonus was just claimed on load", async () => {
@@ -542,6 +561,8 @@ describe("HomePage", () => {
     expect(await screen.findByText(/Daily login claimed/i)).toBeInTheDocument();
     expect(screen.getByText(/2026-11-10 · Europe\/London/i)).toBeInTheDocument();
     expect(screen.getByLabelText("Login streak 3")).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Bay dashboard" })).toBeInTheDocument();
+    expect(screen.getByText("Your bay dashboard")).toBeInTheDocument();
     expect(
       await screen.findByText(
         /Daily login \+25 BC · streak ×3 · \+15 streak BC · 2026-11-10 \(Europe\/London\)/i,

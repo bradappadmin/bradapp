@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as api from "../api";
+import type { BayDashboardStats } from "../api";
 import { useAuth } from "../auth-context";
 import { formatCoins } from "../cars";
 import { ActivityFeed } from "../components/ActivityFeed";
 import { FeaturedReview } from "../components/FeaturedReview";
 import { FirstVisitTips } from "../components/FirstVisitTips";
 import { HomeBayAtmosphere } from "../components/HomeBayAtmosphere";
+import { HomeBayDashboard } from "../components/HomeBayDashboard";
 import { LatestReviews } from "../components/LatestReviews";
 import { LoginStreakBanner } from "../components/LoginStreakBanner";
 import { RecentlyViewedCars } from "../components/RecentlyViewedCars";
@@ -23,7 +25,23 @@ export function HomePage() {
   const toast = useToast();
   const [claimBusy, setClaimBusy] = useState(false);
   const [claimNote, setClaimNote] = useState<string | null>(null);
+  const [bayStats, setBayStats] = useState<BayDashboardStats | null>(null);
   const toastedClaimDate = useRef<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const stats = await api.fetchBayDashboardStats();
+        if (!cancelled) setBayStats(stats);
+      } catch {
+        if (!cancelled) setBayStats(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Auto-claim lands via /auth/me on first signed-in load; toast once per London day.
   useEffect(() => {
@@ -134,6 +152,7 @@ export function HomePage() {
           </div>
 
           <div className="relative z-10">
+            {bayStats ? <HomeBayDashboard stats={bayStats} signedIn={false} /> : null}
             <RecentlyViewedCars />
             <FeaturedReview />
             <LatestReviews />
@@ -288,6 +307,7 @@ export function HomePage() {
         </div>
 
         <div className="relative z-10">
+          {bayStats ? <HomeBayDashboard stats={bayStats} signedIn /> : null}
           {dailyLogin ? (
             <LoginStreakBanner
               dailyLogin={dailyLogin}

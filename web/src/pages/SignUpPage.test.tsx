@@ -1,12 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "../auth-context";
+import { clearSampleMembers, clearSampleSession, loadSampleSession } from "../sample-auth";
 import { SignUpPage } from "./SignUpPage";
 
 vi.mock("../api", () => ({
   fetchMe: vi.fn().mockRejectedValue(new Error("unauthenticated")),
   fetchTradeInboxCount: vi.fn().mockResolvedValue({ pendingIncoming: 0 }),
+  fetchFavouriteCount: vi.fn().mockResolvedValue({ count: 0 }),
   fetchSignupOptions: vi.fn(),
   signUp: vi.fn(),
 }));
@@ -16,10 +19,15 @@ import * as api from "../api";
 describe("SignUpPage Midnight Garage UI", () => {
   afterEach(() => {
     cleanup();
+    clearSampleSession();
+    clearSampleMembers();
   });
 
   beforeEach(() => {
+    clearSampleSession();
+    clearSampleMembers();
     vi.mocked(api.fetchSignupOptions).mockResolvedValue({ requireInviteCode: false });
+    vi.mocked(api.fetchMe).mockRejectedValue(new Error("unauthenticated"));
   });
 
   it("shows BradApp brand hierarchy and bay atmosphere", async () => {
@@ -80,5 +88,36 @@ describe("SignUpPage Midnight Garage UI", () => {
 
     const field = await screen.findByLabelText(/Family invite code \(optional\)/i);
     expect(field).toHaveValue("FAMILY-BAY-2026");
+  });
+
+  it("opens a sample member when live signup returns Request failed (static 405)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.signUp).mockRejectedValue(new Error("Request failed"));
+    vi.mocked(api.fetchMe).mockImplementation(async () => {
+      const sample = loadSampleSession();
+      if (!sample) throw new Error("unauthenticated");
+      return sample;
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/signup"]}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/" element={<p>Home bay</p>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await user.type(await screen.findByLabelText("Display name"), "Shoo (Daddy)");
+    await user.type(screen.getByLabelText("Email"), "shoo0204@gmail.com");
+    await user.type(screen.getByLabelText("Password"), "long-enough");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Home bay")).toBeInTheDocument();
+    });
+    expect(loadSampleSession()?.user.email).toBe("shoo0204@gmail.com");
   });
 });
