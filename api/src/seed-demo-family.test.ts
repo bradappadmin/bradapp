@@ -38,7 +38,7 @@ describe.runIf(hasDb)("demo family seed", () => {
     await closePool();
   });
 
-  it("seeds three demo members with cars and Brad Coins", async () => {
+  it("seeds demo members with cars and Brad Coins", async () => {
     const pool = getPool();
     for (const member of DEMO_FAMILY_MEMBERS) {
       const [rows] = await pool.query(
@@ -70,11 +70,15 @@ describe.runIf(hasDb)("demo family seed", () => {
       process.env.DEMO_MEMBER_PASSWORD || process.env.TEST_DEMO_MEMBER_PASSWORD;
 
     if (!password) {
+      const emails = DEMO_FAMILY_MEMBERS.map((m) => m.email);
+      const placeholders = emails.map(() => "?").join(", ");
       const [countRows] = await getPool().query(
-        `SELECT COUNT(*) AS count FROM users WHERE email IN (?, ?, ?)`,
-        DEMO_FAMILY_MEMBERS.map((m) => m.email),
+        `SELECT COUNT(*) AS count FROM users WHERE email IN (${placeholders})`,
+        emails,
       );
-      expect(Number((countRows as Array<{ count: number }>)[0]?.count)).toBe(3);
+      expect(Number((countRows as Array<{ count: number }>)[0]?.count)).toBe(
+        DEMO_FAMILY_MEMBERS.length,
+      );
       return;
     }
 

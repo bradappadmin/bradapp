@@ -28,19 +28,49 @@ export const DEMO_FAMILY_MEMBERS = [
     email: "sam.bay@example.com",
     displayName: "Sam Bay",
     bio: "Weekend bay runs and fair trades.",
-    carCount: 2,
+    carCount: 4,
   },
   {
     email: "jordan.lap@example.com",
     displayName: "Jordan Lap",
     bio: "Top Trumps first, chat later.",
-    carCount: 2,
+    carCount: 4,
   },
   {
     email: "casey.apex@example.com",
     displayName: "Casey Apex",
     bio: "Collecting pace. Trading for fun.",
-    carCount: 2,
+    carCount: 3,
+  },
+  {
+    email: "riley.torque@example.com",
+    displayName: "Riley Torque",
+    bio: "Hot hatches and honest offers.",
+    carCount: 3,
+  },
+  {
+    email: "morgan.drift@example.com",
+    displayName: "Morgan Drift",
+    bio: "Classics in the week, EV torque on Sundays.",
+    carCount: 3,
+  },
+  {
+    email: "priya.pace@example.com",
+    displayName: "Priya Pace",
+    bio: "Catalogue hunter. Bay value watcher.",
+    carCount: 4,
+  },
+  {
+    email: "dana.volt@example.com",
+    displayName: "Dana Volt",
+    bio: "Quiet miles, loud Top Trumps.",
+    carCount: 3,
+  },
+  {
+    email: "elliot.grid@example.com",
+    displayName: "Elliot Grid",
+    bio: "Selling stock, buying stories.",
+    carCount: 3,
   },
 ] as const;
 
