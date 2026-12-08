@@ -1,5 +1,5 @@
-import { useId, useState } from "react";
-import { carStudioImageUrl } from "../car-image";
+import { useEffect, useId, useState } from "react";
+import { carStudioImageUrl, resolveCarStudioImageUrl } from "../car-image";
 import { carBodyArt, carPaint, type CarPaint } from "../car-visuals";
 
 type CarVisualProps = {
@@ -295,6 +295,10 @@ function StudioFloorWash({ paint, size }: { paint: CarPaint; size: "thumb" | "ca
   );
 }
 
+function isRasterStudioUrl(url: string | null): url is string {
+  return Boolean(url) && !url!.startsWith("data:image/svg+xml");
+}
+
 /** Realistic studio photo when make/model known; layered SVG fallback otherwise. */
 export function CarVisual({
   colour,
@@ -310,9 +314,9 @@ export function CarVisual({
   const paint = carPaint(colour);
   const isHero = size === "hero";
   const isCard = size === "card";
-  const studioUrl =
+  const imageInput =
     make && model
-      ? carStudioImageUrl({
+      ? {
           make,
           model,
           colour,
@@ -321,10 +325,37 @@ export function CarVisual({
           fuel,
           width: photoWidth(size),
           angle: "23",
-        })
+        }
       : null;
+  const syncUrl = imageInput ? carStudioImageUrl(imageInput) : null;
+  const [studioUrl, setStudioUrl] = useState<string | null>(syncUrl);
   const [photoFailed, setPhotoFailed] = useState(false);
-  const showPhoto = Boolean(studioUrl) && !photoFailed;
+
+  useEffect(() => {
+    setPhotoFailed(false);
+    if (!imageInput) {
+      setStudioUrl(null);
+      return;
+    }
+
+    const immediate = carStudioImageUrl(imageInput);
+    setStudioUrl(immediate);
+    if (isRasterStudioUrl(immediate)) {
+      return;
+    }
+
+    let cancelled = false;
+    void resolveCarStudioImageUrl(imageInput).then((url) => {
+      if (!cancelled) {
+        setStudioUrl(url);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [make, model, colour, bodyType, year, fuel, size]);
+
+  const showPhoto = isRasterStudioUrl(studioUrl) && !photoFailed;
 
   const frameClass = isHero
     ? `relative overflow-hidden border-y border-white/10 sm:border sm:rounded-md ${className}`

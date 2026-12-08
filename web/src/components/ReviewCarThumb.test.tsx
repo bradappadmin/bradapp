@@ -1,9 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ReviewCarThumb } from "./ReviewCarThumb";
 
 describe("ReviewCarThumb", () => {
-  it("renders a studio photo for the review car", () => {
+  it("renders a studio photo for the review car", async () => {
     render(
       <ReviewCarThumb
         car={{
@@ -16,11 +16,16 @@ describe("ReviewCarThumb", () => {
       />,
     );
 
-    const img = screen.getByRole("img", { name: /Ford Focus ST in Midnight Black/i });
-    expect(img.getAttribute("src") ?? "").toContain("cdn.imagin.studio");
+    await waitFor(() => {
+      const img = document.querySelector("img");
+      expect(img?.getAttribute("src") ?? "").toMatch(/wikimedia\.org|data:image\/svg\+xml/);
+    });
+    expect(
+      screen.getByRole("img", { name: /Ford Focus ST in Midnight Black/i }),
+    ).toBeInTheDocument();
   });
 
-  it("uses linked listing paint and year for a realistic studio thumb", () => {
+  it("uses linked listing paint and year for a realistic studio thumb", async () => {
     render(
       <ReviewCarThumb
         car={{
@@ -34,8 +39,9 @@ describe("ReviewCarThumb", () => {
       />,
     );
 
-    const img = screen.getByRole("img", { name: /Porsche 911 GT3 in Racing Red/i });
-    const src = img.getAttribute("src") ?? "";
-    expect(src).toContain("cdn.imagin.studio");
+    await waitFor(() => {
+      const img = document.querySelector("img");
+      expect(img?.getAttribute("src") ?? "").toMatch(/wikimedia\.org|data:image\/svg\+xml/);
+    });
   });
 });

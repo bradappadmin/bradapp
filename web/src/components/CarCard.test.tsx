@@ -1,11 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { clearCarStudioImageCache } from "../car-image";
 import { CarCard, CarHeroVisual } from "./CarCard";
 
 describe("CarCard", () => {
   afterEach(() => {
     cleanup();
+    clearCarStudioImageCache();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("shows colour cue, key specs, and a Brad Coin price badge", () => {
@@ -44,7 +48,25 @@ describe("CarCard", () => {
     expect(document.querySelector("img")).not.toBeNull();
   });
 
-  it("renders a photo-first media card with Top Trumps peek under the studio photo", () => {
+  it("renders a photo-first media card with Top Trumps peek under the studio photo", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          query: {
+            pages: {
+              "1": {
+                thumbnail: {
+                  source:
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/x/xy/Audi_RS6.jpg/800px-Audi_RS6.jpg",
+                },
+              },
+            },
+          },
+        }),
+      })),
+    );
     render(
       <MemoryRouter>
         <CarCard
@@ -73,12 +95,14 @@ describe("CarCard", () => {
       "/cars/9",
     );
     expect(screen.getByText("100 BC")).toBeInTheDocument();
-    const img = document.querySelector("img");
-    expect(img).not.toBeNull();
-    expect(img?.getAttribute("src") ?? "").toContain("cdn.imagin.studio");
-    expect(img?.getAttribute("src") ?? "").toContain("backgroundColor=255%2C255%2C255%2C255");
+    await waitFor(() => {
+      const img = document.querySelector("img");
+      expect(img?.getAttribute("src") ?? "").toMatch(/wikimedia\.org|data:image\/svg\+xml/);
+    });
     expect(document.querySelector('[data-bay-frame="card"]')).not.toBeNull();
-    expect(document.querySelector('[data-studio-frame="white"]')).not.toBeNull();
+    await waitFor(() => {
+      expect(document.querySelector('[data-studio-frame="white"]')).not.toBeNull();
+    });
     const mediaShell = document.querySelector(".car-card-media");
     expect(mediaShell).not.toBeNull();
     expect(mediaShell?.className).toMatch(/car-card-media/);

@@ -1,18 +1,35 @@
 /** Studio car renders for listing cards/heroes.
- * Always prefer photoreal Imagin CDN on a uniform white studio background.
- * Licensed customer (`IMAGIN_STUDIO_CUSTOMER` / `VITE_CAR_IMAGE_CUSTOMER`) → no demo watermark.
- * Otherwise free `customer=img` (photoreal, may show Imagin demo branding).
- * SVG is reserved for Ferrari on the free tier and as a load-error fallback in CarVisual.
+ * Free Wikipedia / Wikimedia Commons photos of real cars (no paid CDN).
+ * Seed catalogue URLs live in car-photo-map.json; live wiki fetch fills gaps.
+ * Cards sit on a shared white studio matte in CarVisual for a uniform look.
+ * SVG is the offline / miss / load-error fallback.
  */
+import photoMap from "./car-photo-map.json";
 import { carBodyArt, carPaint } from "./car-visuals";
 
-/** Uniform studio backdrop for every photoreal car (RGBA). */
+/** Shared white studio matte behind free photos (CSS frame). */
 export const STUDIO_BACKGROUND_COLOR = "255,255,255,255";
 
-const FREE_IMAGIN_CUSTOMER = "img";
+const WIKIMEDIA_USER_AGENT =
+  "BradAppBot/0.1 (https://github.com/bradappadmin/bradapp; family garage demo)";
 
+const wikiThumbCache = new Map<string, string | null>();
 
-/** Listing paint names the studio helper maps to Imagin paintDescription. */
+type PhotoMapFile = {
+  photos: Record<string, string>;
+};
+
+function photoMapKey(make: string, model: string): string {
+  return `${make.trim().toLowerCase()}|${model.trim().toLowerCase()}`;
+}
+
+/** Sync lookup into the generated Wikimedia seed map. */
+export function mappedStudioPhotoUrl(input: { make: string; model: string }): string | null {
+  const photos = (photoMap as PhotoMapFile).photos;
+  return photos[photoMapKey(input.make, input.model)] ?? null;
+}
+
+/** Listing paint names for curated bay / form colours. */
 const COLOUR_TO_PAINT: Record<string, string> = {
   "Arctic White": "White",
   "British Racing Green": "British Racing Green",
@@ -50,7 +67,7 @@ const MAKE_ALIASES: Record<string, string> = {
   "Alfa Romeo": "alfa romeo",
 };
 
-/** BradApp / UK body labels → Imagin modelVariant tokens. */
+/** BradApp / UK body labels → normalised body tokens. */
 const BODY_TO_VARIANT: Record<string, string> = {
   Hatchback: "hatchback",
   Saloon: "sedan",
@@ -81,8 +98,8 @@ export type StudioCarTokens = {
 };
 
 /**
- * Resolve make/model (+ optional body/year/fuel) into Imagin CDN tokens so
- * performance lines (RS6, M3, Civic Type R) map to the correct studio car.
+ * Resolve make/model (+ optional body/year/fuel) into normalised studio tokens
+ * so performance lines (RS6, M3, Civic Type R) stay consistent in helpers/tests.
  */
 export function resolveStudioCarTokens(input: {
   make: string;
@@ -175,7 +192,7 @@ export function resolveStudioCarTokens(input: {
   };
 }
 
-/** Prefer sharper modelFamily tokens the studio CDN recognises. */
+/** Prefer sharper modelFamily tokens for known performance lines. */
 const MODEL_FAMILY_ALIASES: Record<string, string> = {
   "3 series": "3 series",
   "c-class": "c-class",
@@ -196,7 +213,7 @@ function normalizeMake(make: string): string {
   return (MAKE_ALIASES[make] ?? make).trim().toLowerCase();
 }
 
-/** Imagin modelFamily prefers the core name without trim fluff. */
+/** Prefer the core model family name without trim fluff. */
 export function normalizeModelFamily(model: string): string {
   return resolveStudioCarTokens({ make: "Generic", model }).modelFamily;
 }
@@ -214,53 +231,134 @@ export type CarImageInput = {
   angle?: string;
 };
 
-/**
- * Builds a photoreal white-studio image URL for a real make/model.
- * Licensed customer when set; otherwise free Imagin `img` so cards stay photographic
- * and share the same studio backdrop (not cartoon SVG silhouettes).
- */
-export function carStudioImageUrl(input: CarImageInput): string | null {
-  // Free Imagin often fails / stubs Ferrari — keep SVG until a licensed customer is set.
-  if (!usesLicensedCarStudio() && normalizeMake(input.make) === "ferrari") {
-    return carStudioSvgDataUrl(input);
+/** Wikipedia article titles to try for a make/model (free, no API key). */
+export function wikipediaTitleCandidates(input: {
+  make: string;
+  model: string;
+  year?: number;
+}): string[] {
+  const make = input.make.trim();
+  const model = input.model.trim().replace(/\s+/g, " ");
+  const titles: string[] = [];
+  const add = (title: string) => {
+    const t = title.trim();
+    if (t && !titles.includes(t)) titles.push(t);
+  };
+
+  add(`${make} ${model}`);
+
+  const rs = model.match(/^RS\s*([0-9]+)$/i);
+  if (rs) add(`${make} RS ${rs[1]}`);
+
+  if (/^roadster$/i.test(model) && /tesla/i.test(make)) {
+    add("Tesla Roadster (second generation)");
+    add("Tesla Roadster (2008)");
   }
-  return imaginStudioUrl(input, carStudioCustomer());
-}
 
-/** Active Imagin customer — licensed when configured, else free `img`. */
-export function carStudioCustomer(): string {
-  const customer = (import.meta.env.VITE_CAR_IMAGE_CUSTOMER as string | undefined)?.trim();
-  if (customer && customer !== FREE_IMAGIN_CUSTOMER) {
-    return customer;
+  if (/^vauxhall$/i.test(make)) add(`Opel ${model}`);
+
+  if (/mercedes/i.test(make) && /^c\s*63/i.test(model)) {
+    add("Mercedes-AMG C 63");
+    add("Mercedes-AMG C63");
   }
-  return FREE_IMAGIN_CUSTOMER;
+
+  if (/sf90/i.test(model)) add("Ferrari SF90 Stradale");
+
+  if (/^golf r$/i.test(model)) add("Volkswagen Golf R");
+
+  if (/^civic type r$/i.test(model)) add("Honda Civic Type R");
+
+  if (/^gt-r$/i.test(model) || /^gtr$/i.test(model)) add("Nissan GT-R");
+
+  if (typeof input.year === "number" && Number.isFinite(input.year)) {
+    add(`${Math.trunc(input.year)} ${make} ${model}`);
+  }
+
+  return titles;
 }
 
-/** True when studio URLs use a licensed Imagin customer (demo watermark / plate branding off). */
-export function usesLicensedCarStudio(): boolean {
-  const customer = (import.meta.env.VITE_CAR_IMAGE_CUSTOMER as string | undefined)?.trim();
-  return Boolean(customer && customer !== FREE_IMAGIN_CUSTOMER);
-}
-
-function imaginStudioUrl(input: CarImageInput, customer: string): string {
-  const tokens = resolveStudioCarTokens(input);
+async function fetchWikipediaThumbnail(
+  title: string,
+  width: number,
+): Promise<string | null> {
   const params = new URLSearchParams({
-    customer,
-    make: tokens.make,
-    modelFamily: tokens.modelFamily,
-    angle: input.angle ?? "23",
-    zoomType: "fullscreen",
-    width: String(input.width ?? 800),
-    backgroundColor: STUDIO_BACKGROUND_COLOR,
-    fileType: "webp",
+    action: "query",
+    format: "json",
+    origin: "*",
+    prop: "pageimages",
+    piprop: "thumbnail",
+    pithumbsize: String(Math.min(1280, Math.max(240, width))),
+    redirects: "1",
+    titles: title,
   });
-  if (tokens.modelRange) params.set("modelRange", tokens.modelRange);
-  if (tokens.modelVariant) params.set("modelVariant", tokens.modelVariant);
-  if (tokens.modelYear) params.set("modelYear", tokens.modelYear);
-  if (tokens.powerTrain) params.set("powerTrain", tokens.powerTrain);
-  const paint = input.colour ? COLOUR_TO_PAINT[input.colour] : undefined;
-  if (paint) params.set("paintDescription", paint);
-  return `https://cdn.imagin.studio/getImage?${params.toString()}`;
+  try {
+    const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": WIKIMEDIA_USER_AGENT,
+      },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      query?: { pages?: Record<string, { thumbnail?: { source?: string }; missing?: boolean }> };
+    };
+    for (const page of Object.values(data.query?.pages ?? {})) {
+      if (page.missing) continue;
+      const source = page.thumbnail?.source?.trim();
+      if (source) return source;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function studioCacheKey(input: CarImageInput): string {
+  return [
+    input.make.trim().toLowerCase(),
+    input.model.trim().toLowerCase(),
+    input.year ?? "",
+    input.width ?? 800,
+  ].join("|");
+}
+
+/**
+ * Resolves a free real-car photo URL: seed map → Wikipedia / Wikimedia → white-studio SVG.
+ * No paid CDN and no app secret required.
+ */
+export async function resolveCarStudioImageUrl(input: CarImageInput): Promise<string> {
+  const mapped = mappedStudioPhotoUrl(input);
+  if (mapped) {
+    return mapped;
+  }
+
+  const key = studioCacheKey(input);
+  if (wikiThumbCache.has(key)) {
+    const hit = wikiThumbCache.get(key);
+    return hit ?? carStudioSvgDataUrl(input);
+  }
+
+  const width = input.width ?? 800;
+  for (const title of wikipediaTitleCandidates(input)) {
+    const url = await fetchWikipediaThumbnail(title, width);
+    if (url) {
+      wikiThumbCache.set(key, url);
+      return url;
+    }
+  }
+
+  wikiThumbCache.set(key, null);
+  return carStudioSvgDataUrl(input);
+}
+
+/** Sync: seed Wikimedia map first, else white-studio SVG (no network). */
+export function carStudioImageUrl(input: CarImageInput): string {
+  return mappedStudioPhotoUrl(input) ?? carStudioSvgDataUrl(input);
+}
+
+/** Clears the in-memory Wikipedia thumb cache (tests). */
+export function clearCarStudioImageCache(): void {
+  wikiThumbCache.clear();
 }
 
 /** Original white-studio SVG — photoreal-leaning ¾ car, no third-party watermark. */

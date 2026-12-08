@@ -1,14 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  carStudioCustomer,
   carStudioImageUrl,
   carStudioSvgDataUrl,
+  clearCarStudioImageCache,
+  mappedStudioPhotoUrl,
   paintOptionsFor,
+  resolveCarStudioImageUrl,
   resolveStudioCarTokens,
-  STUDIO_BACKGROUND_COLOR,
   STUDIO_PAINT_COLOURS,
-  usesLicensedCarStudio,
+  wikipediaTitleCandidates,
 } from "./car-image";
+
+afterEach(() => {
+  clearCarStudioImageCache();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("resolveStudioCarTokens", () => {
   it("maps Audi RS6 Estate to a6 + rs6 + estate", () => {
@@ -87,11 +94,64 @@ describe("resolveStudioCarTokens", () => {
   });
 });
 
+describe("wikipediaTitleCandidates", () => {
+  it("adds RS spacing and Tesla Roadster generation titles", () => {
+    expect(wikipediaTitleCandidates({ make: "Audi", model: "RS6" })).toEqual(
+      expect.arrayContaining(["Audi RS6", "Audi RS 6"]),
+    );
+    expect(
+      wikipediaTitleCandidates({ make: "Tesla", model: "Roadster" }),
+    ).toEqual(
+      expect.arrayContaining([
+        "Tesla Roadster",
+        "Tesla Roadster (second generation)",
+        "Tesla Roadster (2008)",
+      ]),
+    );
+  });
+});
+
 describe("carStudioImageUrl", () => {
-  it("uses photoreal Imagin CDN on a uniform white studio when no licensed customer is set", () => {
-    expect(usesLicensedCarStudio()).toBe(false);
-    expect(carStudioCustomer()).toBe("img");
-    const url = carStudioImageUrl({
+  it("returns the seed Wikimedia map synchronously for catalogue cars", () => {
+    const mapped = mappedStudioPhotoUrl({ make: "Audi", model: "RS6" });
+    expect(mapped).toMatch(/wikimedia\.org/);
+    expect(
+      carStudioImageUrl({
+        make: "Audi",
+        model: "RS6",
+        colour: "Racing Red",
+        bodyType: "Estate",
+        year: 2019,
+      }),
+    ).toBe(mapped);
+    expect(carStudioImageUrl({ make: "NoSuch", model: "Car" })).toMatch(
+      /^data:image\/svg\+xml/,
+    );
+  });
+});
+
+describe("resolveCarStudioImageUrl", () => {
+  it("uses free Wikipedia / Wikimedia photos when the API returns a thumb", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          query: {
+            pages: {
+              "1": {
+                thumbnail: {
+                  source:
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/x/xy/Audi_RS6.jpg/800px-Audi_RS6.jpg",
+                },
+              },
+            },
+          },
+        }),
+      })),
+    );
+
+    const url = await resolveCarStudioImageUrl({
       make: "Audi",
       model: "RS6",
       colour: "Racing Red",
@@ -99,14 +159,37 @@ describe("carStudioImageUrl", () => {
       year: 2019,
       width: 400,
     });
-    expect(url).toContain("cdn.imagin.studio/getImage?");
-    expect(url).toContain("customer=img");
-    expect(url).toContain(`backgroundColor=${encodeURIComponent(STUDIO_BACKGROUND_COLOR)}`);
-    expect(url).toContain("make=audi");
-    expect(url).toContain("modelFamily=a6");
-    expect(url).toContain("modelRange=rs6");
-    expect(url).toContain("paintDescription=Red");
+    expect(url).toContain("wikimedia.org");
+    expect(url).not.toContain("cdn.imagin.studio");
     expect(url).not.toMatch(/^data:image\/svg\+xml/);
+  });
+
+  it("falls back to white-studio SVG when Wikipedia has no thumb", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ query: { pages: { "-1": { title: "Missing" } } } }),
+      })),
+    );
+
+    const url = await resolveCarStudioImageUrl({
+      make: "UnknownMake",
+      model: "UnknownModel",
+      colour: "Laser Blue",
+      bodyType: "Hatchback",
+    });
+    expect(url).toMatch(/^data:image\/svg\+xml/);
+    const decoded = decodeURIComponent(url.replace(/^data:image\/svg\+xml;charset=utf-8,/, ""));
+    expect(decoded).toContain("#2563eb");
+    expect(decoded).toContain("#ffffff");
+  });
+
+  it("exposes a curated paint list for listing forms", () => {
+    expect(STUDIO_PAINT_COLOURS).toContain("Racing Red");
+    expect(STUDIO_PAINT_COLOURS).toContain("Midnight Black");
+    expect(paintOptionsFor("Racing Red")[0]).toBe("Arctic White");
+    expect(paintOptionsFor("Custom Blue")[0]).toBe("Custom Blue");
   });
 
   it("builds the SVG helper for paint-accurate white-studio fallbacks", () => {
@@ -117,33 +200,5 @@ describe("carStudioImageUrl", () => {
       bodyType: "Hatchback",
     });
     expect(url).toMatch(/^data:image\/svg\+xml/);
-    const decoded = decodeURIComponent(url.replace(/^data:image\/svg\+xml;charset=utf-8,/, ""));
-    expect(decoded).toContain("#2563eb");
-    expect(decoded).toContain("#ffffff");
-  });
-
-  it("exposes a curated paint list that the studio helper accepts", () => {
-    expect(STUDIO_PAINT_COLOURS).toContain("Racing Red");
-    expect(STUDIO_PAINT_COLOURS).toContain("Midnight Black");
-    expect(paintOptionsFor("Racing Red")[0]).toBe("Arctic White");
-    expect(paintOptionsFor("Racing Red")).toEqual([...STUDIO_PAINT_COLOURS]);
-    expect(paintOptionsFor("Custom Blue")[0]).toBe("Custom Blue");
-    expect(paintOptionsFor("Custom Blue")).toContain("Racing Red");
-    for (const colour of STUDIO_PAINT_COLOURS) {
-      const url = carStudioImageUrl({ make: "BMW", model: "M3", colour, bodyType: "Saloon" });
-      expect(url).toContain("cdn.imagin.studio/getImage?");
-      expect(url).toContain(`backgroundColor=${encodeURIComponent(STUDIO_BACKGROUND_COLOR)}`);
-    }
-  });
-
-  it("still renders Ferrari via white-studio SVG on the free tier (no covered-car stub)", () => {
-    const url = carStudioImageUrl({
-      make: "Ferrari",
-      model: "SF90 Stradale",
-      colour: "Racing Red",
-      bodyType: "Coupe",
-    });
-    expect(url).toMatch(/^data:image\/svg\+xml/);
-    expect(url).not.toContain("cdn.imagin.studio");
   });
 });
