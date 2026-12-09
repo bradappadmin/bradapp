@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import * as api from "../api";
 import { useAuth } from "../auth-context";
 import { AuthShell } from "../components/AuthShell";
+import { PasswordField } from "../components/PasswordField";
 import { enterSampleBayAsBrad } from "../sample-auth";
 
 const fieldClass =
@@ -71,31 +72,34 @@ export function SignInPage() {
           </button>
           . Friends create their own accounts.
         </p>
-        <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-4">
+        <form
+          method="post"
+          action="/signin"
+          onSubmit={onSubmit}
+          className="mt-5 flex flex-col gap-4"
+          autoComplete="on"
+        >
           <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
             Email
             <input
               className={fieldClass}
               type="email"
-              autoComplete="email"
+              name="username"
+              autoComplete="username"
+              inputMode="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               aria-label="Email"
             />
           </label>
-          <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
-            Password
-            <input
-              className={fieldClass}
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-label="Password"
-            />
-          </label>
+          <PasswordField
+            label="Password"
+            name="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+          />
           {error ? <p className="text-sm text-rose">{error}</p> : null}
           <button
             type="submit"

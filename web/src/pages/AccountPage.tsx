@@ -5,6 +5,7 @@ import { BIO_MAX_LENGTH } from "../api";
 import { useAuth } from "../auth-context";
 import { formatCoins } from "../cars";
 import { CopyShareLinkButton } from "../components/CopyShareLinkButton";
+import { PasswordField } from "../components/PasswordField";
 import { PlayBayAtmosphere } from "../components/PlayBayAtmosphere";
 import { SiteHeader } from "../components/SiteHeader";
 import { garageSharePath } from "../share-link";
@@ -258,45 +259,36 @@ export function AccountPage() {
             in plaintext.
           </p>
 
-          <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
-              Current password
-              <input
-                className={fieldClass}
-                type="password"
-                autoComplete="current-password"
-                required
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                aria-label="Current password"
-              />
-            </label>
-            <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
-              New password
-              <input
-                className={fieldClass}
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                aria-label="New password"
-              />
-            </label>
-            <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
-              Confirm new password
-              <input
-                className={fieldClass}
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                aria-label="Confirm new password"
-              />
-            </label>
+          <form
+            method="post"
+            action="/account"
+            onSubmit={onSubmit}
+            className="mt-5 flex flex-col gap-4"
+            autoComplete="on"
+          >
+            <PasswordField
+              label="Current password"
+              name="current-password"
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={setCurrentPassword}
+            />
+            <PasswordField
+              label="New password"
+              name="new-password"
+              autoComplete="new-password"
+              minLength={8}
+              value={newPassword}
+              onChange={setNewPassword}
+            />
+            <PasswordField
+              label="Confirm new password"
+              name="confirm-password"
+              autoComplete="new-password"
+              minLength={8}
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+            />
             {error ? <p className="text-sm text-rose">{error}</p> : null}
             {message ? <p className="text-sm text-lime">{message}</p> : null}
             <button

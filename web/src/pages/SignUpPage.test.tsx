@@ -46,6 +46,31 @@ describe("SignUpPage Midnight Garage UI", () => {
     expect(await screen.findByLabelText("Auth bay notes")).toBeInTheDocument();
     expect(screen.getByText(/Invite optional/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/signin");
+    expect(screen.getByLabelText("Password")).toBeInTheDocument();
+    expect(screen.getByLabelText("Confirm password")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show password" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show confirm password" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toHaveAttribute("autocomplete", "username");
+  });
+
+  it("blocks signup when the two passwords do not match", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <SignUpPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await user.type(await screen.findByLabelText("Display name"), "Shoo");
+    await user.type(screen.getByLabelText("Email"), "match-check@example.com");
+    await user.type(screen.getByLabelText("Password"), "long-enough");
+    await user.type(screen.getByLabelText("Confirm password"), "different1");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+
+    expect(await screen.findByText(/Passwords do not match/i)).toBeInTheDocument();
+    expect(api.signUp).not.toHaveBeenCalled();
   });
 
   it("marks invite optional when require-invite is off", async () => {
@@ -113,6 +138,7 @@ describe("SignUpPage Midnight Garage UI", () => {
     await user.type(await screen.findByLabelText("Display name"), "Shoo (Daddy)");
     await user.type(screen.getByLabelText("Email"), "shoo0204@gmail.com");
     await user.type(screen.getByLabelText("Password"), "long-enough");
+    await user.type(screen.getByLabelText("Confirm password"), "long-enough");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
 
     await waitFor(() => {

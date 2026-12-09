@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import * as api from "../api";
 import { useAuth } from "../auth-context";
 import { AuthShell } from "../components/AuthShell";
+import { PasswordField } from "../components/PasswordField";
 import { sampleSignUp } from "../sample-auth";
 
 const fieldClass =
@@ -16,6 +17,7 @@ export function SignUpPage() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [inviteCode, setInviteCode] = useState(inviteFromUrl);
   const [requireInviteCode, setRequireInviteCode] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +49,10 @@ export function SignUpPage() {
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
+    if (password !== confirmPassword) {
+      setError("Passwords do not match. Enter the same password twice.");
+      return;
+    }
     if (requireInviteCode && !inviteCode.trim()) {
       setError("A valid family invite code is required to sign up.");
       return;
@@ -101,12 +107,19 @@ export function SignUpPage() {
           only — passwords are not stored in the app. Use Sign in again with the same email in this
           tab, or enter the sample bay as Brad from Sign in.
         </p>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <form
+          method="post"
+          action="/signup"
+          onSubmit={onSubmit}
+          className="flex flex-col gap-4"
+          autoComplete="on"
+        >
           <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
             Display name
             <input
               className={fieldClass}
               type="text"
+              name="name"
               autoComplete="nickname"
               required
               maxLength={120}
@@ -120,31 +133,37 @@ export function SignUpPage() {
             <input
               className={fieldClass}
               type="email"
-              autoComplete="email"
+              name="username"
+              autoComplete="username"
+              inputMode="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               aria-label="Email"
             />
           </label>
-          <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
-            Password
-            <input
-              className={fieldClass}
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-label="Password"
-            />
-          </label>
+          <PasswordField
+            label="Password"
+            name="new-password"
+            autoComplete="new-password"
+            minLength={8}
+            value={password}
+            onChange={setPassword}
+          />
+          <PasswordField
+            label="Confirm password"
+            name="confirm-password"
+            autoComplete="new-password"
+            minLength={8}
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+          />
           <label className="flex flex-col gap-1.5 text-xs uppercase tracking-wide text-steel">
             Family invite code{requireInviteCode ? "" : " (optional)"}
             <input
               className={fieldClass}
               type="text"
+              name="invite"
               autoComplete="off"
               maxLength={64}
               required={requireInviteCode}
