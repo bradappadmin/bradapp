@@ -8,6 +8,7 @@ import {
 } from "react";
 import * as api from "./api";
 import type { DailyLoginStatus } from "./api";
+import { hydrateSampleBay } from "./sample-persist";
 import type { User } from "./types";
 
 type AuthContextValue = {
@@ -65,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
+      await hydrateSampleBay();
       const res = await api.fetchMe();
       setUserState(res.user);
       setDailyLogin(res.dailyLogin);

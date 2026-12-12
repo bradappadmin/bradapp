@@ -71,7 +71,7 @@ export function buildSampleListings(): SeedListingDetail[] {
 
 let cachedListings: SeedListingDetail[] | null = null;
 
-type SampleListingPatch = Partial<
+export type SampleListingPatch = Partial<
   Pick<ListingDetail, "ownerUserId" | "ownerLabel" | "status" | "coinPrice" | "colour">
 >;
 
@@ -101,6 +101,18 @@ export function patchSampleListing(
 /** Test helper — restore seed stock after sample-bay purchases. */
 export function resetSampleListingPatches(): void {
   listingPatches.clear();
+}
+
+export function exportSampleListingPatches(): Array<[number, SampleListingPatch]> {
+  return [...listingPatches.entries()].map(([id, patch]) => [id, { ...patch }]);
+}
+
+export function importSampleListingPatches(entries: Array<[number, SampleListingPatch]>): void {
+  listingPatches.clear();
+  for (const [id, patch] of entries) {
+    if (!Number.isFinite(id) || id <= 0 || patch == null) continue;
+    listingPatches.set(id, { ...patch });
+  }
 }
 
 function uniqueSorted(values: string[]): string[] {

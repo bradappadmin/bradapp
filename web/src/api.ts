@@ -11,7 +11,67 @@ import {
   loadSampleSession,
   sampleSignIn,
   sampleSignUp,
+  updateSampleProfile,
 } from "./sample-auth";
+import {
+  sampleAcceptTrade,
+  sampleActivity,
+  sampleAdminCarModels,
+  sampleAdminCoinAdjustments,
+  sampleAdminGarages,
+  sampleAdminInvites,
+  sampleAdminListings,
+  sampleAdminStats,
+  sampleAdminUsers,
+  sampleAdjustAdminCoins,
+  sampleCancelTrade,
+  sampleClaimDailyBonus,
+  sampleChangePassword,
+  sampleCompletedTrades,
+  sampleCreateInvite,
+  sampleCreateTrade,
+  sampleCueCards,
+  sampleDailyBonus,
+  sampleDeclineTrade,
+  sampleFavouriteCount,
+  sampleFavouriteStatus,
+  sampleFavourites,
+  sampleFeaturedReview,
+  sampleFeatureReview,
+  sampleGift,
+  sampleLeaderboard,
+  sampleLikeReview,
+  sampleMemberCards,
+  sampleMemberProfile,
+  sampleMembers,
+  samplePatchAdminCarModel,
+  samplePatchAdminGarage,
+  samplePatchAdminListing,
+  samplePatchAdminUser,
+  samplePlayHouse,
+  samplePlayPvp,
+  samplePublishReview,
+  sampleRemoveFavourite,
+  sampleReview,
+  sampleReviewModels,
+  sampleReviews,
+  sampleRevokeInvite,
+  sampleSaveFavourite,
+  sampleSellListing,
+  sampleSetRequireInvite,
+  sampleShowcase,
+  sampleSignupOptions,
+  sampleTopTrumpsCategories,
+  sampleTopTrumpsHistory,
+  sampleTopTrumpsStreak,
+  sampleTrades,
+  sampleTradeInboxCount,
+  sampleUnlistListing,
+  sampleUnpublishReview,
+  sampleUpdateListingPaint,
+  sampleUpdateListingPrice,
+  sampleWeeklyCup,
+} from "./sample-bay";
 import {
   sampleBuyListing,
   sampleGarage,
@@ -20,6 +80,7 @@ import {
   sampleSoldHistory,
   sampleWallet,
 } from "./sample-trade";
+import { hydrateSampleBay, persistSampleBay } from "./sample-persist";
 import type { User } from "./types";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
@@ -158,6 +219,7 @@ export async function signUp(input: {
   displayName: string;
   inviteCode?: string;
 }): Promise<{ user: User; dailyLogin?: DailyLoginStatus }> {
+  await hydrateSampleBay();
   const attempt = await attemptAuthRequest<{ user: User; dailyLogin?: DailyLoginStatus }>(
     "/auth/signup",
     {
@@ -172,12 +234,14 @@ export async function signUp(input: {
   if (attempt.kind === "reject") {
     throw new Error(attempt.message);
   }
-  // Static publish / no API — in-tab sample member (no password stored).
-  return sampleSignUp(input);
+  // Static publish / no API — sample member persisted in this browser.
+  const created = sampleSignUp(input);
+  await persistSampleBay();
+  return created;
 }
 
 export function fetchSignupOptions(): Promise<{ requireInviteCode: boolean }> {
-  return request("/auth/signup-options");
+  return bayRequest("/auth/signup-options", undefined, () => sampleSignupOptions(), { public: true });
 }
 
 export type DailyLoginStreakMilestone = { streak: number; coins: number };
@@ -198,6 +262,7 @@ export async function signIn(input: {
   email: string;
   password: string;
 }): Promise<{ user: User; dailyLogin?: DailyLoginStatus }> {
+  await hydrateSampleBay();
   const attempt = await attemptAuthRequest<{ user: User; dailyLogin?: DailyLoginStatus }>(
     "/auth/signin",
     {
@@ -212,12 +277,16 @@ export async function signIn(input: {
   if (attempt.kind === "reject") {
     throw new Error(attempt.message);
   }
-  // Static publish / no API — Brad sample bay sign-in.
-  return sampleSignIn(input.email, input.password);
+  // Static publish / no API — reopen a persisted sample member or Brad.
+  const signed = sampleSignIn(input.email, input.password);
+  await persistSampleBay();
+  return signed;
 }
 
 export async function signOut(): Promise<{ ok: boolean }> {
+  await hydrateSampleBay();
   clearSampleSession();
+  await persistSampleBay();
   const attempt = await attemptAuthRequest<{ ok: boolean }>("/auth/signout", {
     method: "POST",
   });
@@ -226,6 +295,7 @@ export async function signOut(): Promise<{ ok: boolean }> {
 }
 
 export async function fetchMe(): Promise<{ user: User; dailyLogin: DailyLoginStatus }> {
+  await hydrateSampleBay();
   const attempt = await attemptAuthRequest<{ user: User; dailyLogin: DailyLoginStatus }>(
     "/auth/me",
   );
@@ -239,7 +309,7 @@ export async function fetchMe(): Promise<{ user: User; dailyLogin: DailyLoginSta
 }
 
 export function fetchDailyBonus(): Promise<{ dailyLogin: DailyLoginStatus }> {
-  return request("/auth/daily-bonus");
+  return bayRequest("/auth/daily-bonus", undefined, () => sampleDailyBonus());
 }
 
 export function changePassword(input: {
@@ -247,10 +317,10 @@ export function changePassword(input: {
   newPassword: string;
   confirmPassword: string;
 }): Promise<{ ok: boolean }> {
-  return request("/auth/change-password", {
+  return bayRequest("/auth/change-password", {
     method: "POST",
     body: JSON.stringify(input),
-  });
+  }, () => sampleChangePassword());
 }
 
 export const BIO_MAX_LENGTH = 160;
@@ -259,10 +329,10 @@ export function updateProfile(input: {
   displayName: string;
   bio?: string;
 }): Promise<{ user: User }> {
-  return request("/auth/profile", {
+  return bayRequest("/auth/profile", {
     method: "PATCH",
     body: JSON.stringify(input),
-  });
+  }, () => ({ user: updateSampleProfile(input) }));
 }
 
 export type ActivityKind = "purchase" | "sale" | "trade" | "top_trumps" | "review" | "gift";
@@ -292,7 +362,7 @@ export type ActivityItem = {
 };
 
 export function fetchActivity(limit = 30): Promise<{ items: ActivityItem[] }> {
-  return request(`/activity?limit=${limit}`);
+  return bayRequest(`/activity?limit=${limit}`, undefined, () => sampleActivity(limit), { public: true });
 }
 
 /** Highest-value owned/available listing; ties → lowest listing id. */
@@ -349,18 +419,18 @@ export function fetchLeaderboard(): Promise<{
   entries: LeaderboardEntry[];
   weeklyCup: WeeklyCupSnapshot;
 }> {
-  return request("/leaderboard");
+  return bayRequest("/leaderboard", undefined, () => sampleLeaderboard(), { public: true });
 }
 
 export function fetchWeeklyCup(): Promise<WeeklyCupSnapshot> {
-  return request("/play/top-trumps/weekly-cup");
+  return bayRequest("/play/top-trumps/weekly-cup", undefined, () => sampleWeeklyCup(), { public: true });
 }
 
 export function claimDailyBonus(): Promise<{
   dailyLogin: DailyLoginStatus;
   user: User;
 }> {
-  return request("/auth/daily-bonus", { method: "POST" });
+  return bayRequest("/auth/daily-bonus", { method: "POST" }, () => sampleClaimDailyBonus());
 }
 
 function toQuery(params: SearchQuery): string {
@@ -404,7 +474,7 @@ export function fetchListing(id: number): Promise<{ listing: ListingDetail; favo
     if (!listing) {
       throw new Error("Listing not found.");
     }
-    return { listing, favourited: false };
+    return { listing, favourited: sampleFavouriteStatus(id).favourited };
   });
 }
 
@@ -432,23 +502,23 @@ export type FavouriteCar = {
 };
 
 export function fetchFavourites(): Promise<{ cars: FavouriteCar[] }> {
-  return request("/favourites");
+  return bayRequest("/favourites", undefined, () => sampleFavourites());
 }
 
 export function fetchFavouriteCount(): Promise<{ count: number }> {
-  return request("/favourites/count");
+  return bayRequest("/favourites/count", undefined, () => sampleFavouriteCount(), { public: true });
 }
 
 export function fetchFavouriteStatus(id: number): Promise<{ favourited: boolean }> {
-  return request(`/favourites/${id}`);
+  return bayRequest(`/favourites/${id}`, undefined, () => sampleFavouriteStatus(id), { public: true });
 }
 
 export function saveFavourite(id: number): Promise<{ ok: boolean; favourited: true }> {
-  return request(`/favourites/${id}`, { method: "POST" });
+  return bayRequest(`/favourites/${id}`, { method: "POST" }, () => sampleSaveFavourite(id));
 }
 
 export function removeFavourite(id: number): Promise<{ ok: boolean; favourited: false }> {
-  return request(`/favourites/${id}`, { method: "DELETE" });
+  return bayRequest(`/favourites/${id}`, { method: "DELETE" }, () => sampleRemoveFavourite(id));
 }
 
 export function fetchModels(make?: string): Promise<{ models: string[] }> {
@@ -507,10 +577,28 @@ async function tradeRequest<T>(
   init: RequestInit | undefined,
   sample: () => T,
 ): Promise<T> {
+  return bayRequest(path, init, sample);
+}
+
+/**
+ * Signed-in and public bay routes on a static host answer with SPA HTML.
+ * Prefer the live JSON API; otherwise load the in-tab sample bay.
+ */
+async function bayRequest<T>(
+  path: string,
+  init: RequestInit | undefined,
+  sample: () => T,
+  opts?: { public?: boolean },
+): Promise<T> {
+  await hydrateSampleBay();
   const attempt = await attemptAuthRequest<T>(path, init);
   if (attempt.kind === "ok") return attempt.data;
   if (attempt.kind === "reject") throw new Error(attempt.message);
-  if (loadSampleSession()) return sample();
+  if (opts?.public || loadSampleSession()) {
+    const data = sample();
+    await persistSampleBay();
+    return data;
+  }
   throw new Error("Request failed");
 }
 
@@ -537,10 +625,10 @@ export function fetchGarage(): Promise<{
 export function setGarageShowcase(
   listingId: number | null,
 ): Promise<{ ok: boolean; showcaseListingId: number | null }> {
-  return request("/trade/garage/showcase", {
+  return bayRequest("/trade/garage/showcase", {
     method: "PUT",
     body: JSON.stringify({ listingId }),
-  });
+  }, () => sampleShowcase(listingId));
 }
 
 export type SoldCar = {
@@ -598,14 +686,14 @@ export function sellListing(
   colour?: string;
   status: "available";
 }> {
-  return request(`/trade/listings/${id}/sell`, {
+  return bayRequest(`/trade/listings/${id}/sell`, {
     method: "POST",
     body: JSON.stringify(colour ? { coinPrice, colour } : { coinPrice }),
-  });
+  }, () => sampleSellListing(id, coinPrice, colour));
 }
 
 export function unlistListing(id: number): Promise<{ ok: boolean; listingId: number; status: "owned" }> {
-  return request(`/trade/listings/${id}/unlist`, { method: "POST" });
+  return bayRequest(`/trade/listings/${id}/unlist`, { method: "POST" }, () => sampleUnlistListing(id));
 }
 
 /** Update asking price on a for-sale listing without unlisting or changing paint. */
@@ -613,10 +701,10 @@ export function updateListingPrice(
   id: number,
   coinPrice: number,
 ): Promise<{ ok: boolean; listingId: number; coinPrice: number; status: "available" }> {
-  return request(`/trade/listings/${id}/price`, {
+  return bayRequest(`/trade/listings/${id}/price`, {
     method: "POST",
     body: JSON.stringify({ coinPrice }),
-  });
+  }, () => sampleUpdateListingPrice(id, coinPrice));
 }
 
 /** Update paint on a for-sale listing without unlisting or changing price. */
@@ -624,10 +712,10 @@ export function updateListingPaint(
   id: number,
   colour: string,
 ): Promise<{ ok: boolean; listingId: number; colour: string; status: "available" }> {
-  return request(`/trade/listings/${id}/paint`, {
+  return bayRequest(`/trade/listings/${id}/paint`, {
     method: "POST",
     body: JSON.stringify({ colour }),
-  });
+  }, () => sampleUpdateListingPaint(id, colour));
 }
 
 export type TopTrumpsCategory = "bhp" | "top_speed_mph" | "zero_to_sixty_secs";
@@ -678,14 +766,14 @@ export function fetchTopTrumpsCategories(): Promise<{
   rewards: { win: number; play: number };
   streakMilestones?: StreakMilestone[];
 }> {
-  return request("/play/top-trumps/categories");
+  return bayRequest("/play/top-trumps/categories", undefined, () => sampleTopTrumpsCategories(), { public: true });
 }
 
 export function fetchTopTrumpsStreak(): Promise<{
   streak: number;
   milestones: StreakMilestone[];
 }> {
-  return request("/play/top-trumps/streak");
+  return bayRequest("/play/top-trumps/streak", undefined, () => sampleTopTrumpsStreak());
 }
 
 export type WinStreakResult = {
@@ -720,7 +808,7 @@ export function fetchTopTrumpsHistory(
   limit = 40,
 ): Promise<{ matches: MatchHistoryItem[] }> {
   const qs = new URLSearchParams({ limit: String(limit) }).toString();
-  return request(`/play/top-trumps/history?${qs}`);
+  return bayRequest(`/play/top-trumps/history?${qs}`, undefined, () => sampleTopTrumpsHistory(limit));
 }
 
 export type TopTrumpsCardVisual = {
@@ -749,7 +837,7 @@ export function playTopTrumpsHouse(input: {
   balance: number;
   winStreak: WinStreakResult;
 }> {
-  return request("/play/top-trumps/house", { method: "POST", body: JSON.stringify(input) });
+  return bayRequest("/play/top-trumps/house", { method: "POST", body: JSON.stringify(input) }, () => samplePlayHouse(input));
 }
 
 export function playTopTrumpsPvp(input: {
@@ -770,13 +858,13 @@ export function playTopTrumpsPvp(input: {
   balance: number;
   winStreak: WinStreakResult;
 }> {
-  return request("/play/top-trumps/pvp", { method: "POST", body: JSON.stringify(input) });
+  return bayRequest("/play/top-trumps/pvp", { method: "POST", body: JSON.stringify(input) }, () => samplePlayPvp(input));
 }
 
 export function fetchMemberCards(ownerUserId?: number): Promise<{ cards: MemberCard[] }> {
   const qs =
     ownerUserId != null && Number.isFinite(ownerUserId) ? `?ownerUserId=${ownerUserId}` : "";
-  return request(`/play/cards/members${qs}`);
+  return bayRequest(`/play/cards/members${qs}`, undefined, () => sampleMemberCards(ownerUserId), { public: true });
 }
 
 export type MemberSummary = {
@@ -809,7 +897,7 @@ export function fetchMembers(params?: {
 }): Promise<{ members: MemberSummary[]; q?: string | null }> {
   const q = params?.q?.trim();
   const query = q ? `?q=${encodeURIComponent(q)}` : "";
-  return request(`/members${query}`);
+  return bayRequest(`/members${query}`, undefined, () => sampleMembers(q), { public: true });
 }
 
 export type ShowcaseSource = "pinned" | "highest_value";
@@ -821,7 +909,7 @@ export function fetchMemberProfile(id: number): Promise<{
   showcaseSource: ShowcaseSource | null;
   showcaseListingId: number | null;
 }> {
-  return request(`/members/${id}`);
+  return bayRequest(`/members/${id}`, undefined, () => sampleMemberProfile(id), { public: true });
 }
 
 export function giftBradCoins(
@@ -834,14 +922,14 @@ export function giftBradCoins(
   receiverBalance: number;
   receiver: { id: number; displayName: string; coinBalance: number };
 }> {
-  return request(`/members/${memberId}/gift`, {
+  return bayRequest(`/members/${memberId}/gift`, {
     method: "POST",
     body: JSON.stringify(input),
-  });
+  }, () => sampleGift(memberId, input));
 }
 
 export function fetchTrades(): Promise<{ trades: TradeRow[] }> {
-  return request("/play/trades");
+  return bayRequest("/play/trades", undefined, () => sampleTrades());
 }
 
 export type CompletedTradeCar = {
@@ -876,30 +964,30 @@ export function fetchCompletedTrades(
   limit = 40,
 ): Promise<{ trades: CompletedTrade[] }> {
   const qs = new URLSearchParams({ limit: String(limit) }).toString();
-  return request(`/play/trades/history?${qs}`);
+  return bayRequest(`/play/trades/history?${qs}`, undefined, () => sampleCompletedTrades(limit));
 }
 
 export function fetchTradeInboxCount(): Promise<{ pendingIncoming: number }> {
-  return request("/play/trades/inbox-count");
+  return bayRequest("/play/trades/inbox-count", undefined, () => sampleTradeInboxCount(), { public: true });
 }
 
 export function createTrade(input: {
   offerListingId: number;
   requestListingId: number;
 }): Promise<{ trade: { id: number; status: string } }> {
-  return request("/play/trades", { method: "POST", body: JSON.stringify(input) });
+  return bayRequest("/play/trades", { method: "POST", body: JSON.stringify(input) }, () => sampleCreateTrade(input));
 }
 
 export function acceptTrade(id: number): Promise<{ ok: boolean }> {
-  return request(`/play/trades/${id}/accept`, { method: "POST" });
+  return bayRequest(`/play/trades/${id}/accept`, { method: "POST" }, () => sampleAcceptTrade(id));
 }
 
 export function declineTrade(id: number): Promise<{ ok: boolean }> {
-  return request(`/play/trades/${id}/decline`, { method: "POST" });
+  return bayRequest(`/play/trades/${id}/decline`, { method: "POST" }, () => sampleDeclineTrade(id));
 }
 
 export function cancelTrade(id: number): Promise<{ ok: boolean }> {
-  return request(`/play/trades/${id}/cancel`, { method: "POST" });
+  return bayRequest(`/play/trades/${id}/cancel`, { method: "POST" }, () => sampleCancelTrade(id));
 }
 
 export type CueCard = { id: string; title: string; prompt: string };
@@ -961,15 +1049,15 @@ export function fetchReviews(
   if (limit != null && Number.isFinite(limit)) params.set("limit", String(limit));
   if (type === "review" || type === "drag_race") params.set("type", type);
   const qs = params.toString();
-  return request(`/reviews${qs ? `?${qs}` : ""}`);
+  return bayRequest(`/reviews${qs ? `?${qs}` : ""}`, undefined, () => sampleReviews(all, limit, type), { public: true });
 }
 
 export function fetchReview(id: number): Promise<{ review: ReviewSummary }> {
-  return request(`/reviews/${id}`);
+  return bayRequest(`/reviews/${id}`, undefined, () => sampleReview(id), { public: true });
 }
 
 export function fetchReviewModels(): Promise<{ models: ReviewCarModel[] }> {
-  return request("/reviews/models");
+  return bayRequest("/reviews/models", undefined, () => sampleReviewModels(), { public: true });
 }
 
 export function fetchCueCards(
@@ -985,7 +1073,7 @@ export function fetchCueCards(
     carModelBId != null && Number.isFinite(carModelBId)
       ? `?vs=${encodeURIComponent(String(carModelBId))}`
       : "";
-  return request(`/reviews/cues/${carModelId}${qs}`);
+  return bayRequest(`/reviews/cues/${carModelId}${qs}`, undefined, () => sampleCueCards(carModelId, carModelBId), { public: true });
 }
 
 export async function publishReview(input: {
@@ -1004,41 +1092,76 @@ export async function publishReview(input: {
   }
   body.append("title", input.title);
   body.append("video", input.video, input.filename ?? "review.webm");
-  const response = await fetch(`${API_BASE}/reviews`, {
-    method: "POST",
-    credentials: "include",
-    body,
-  });
-  const text = await response.text();
-  const parsed = text ? (JSON.parse(text) as { review?: ReviewSummary; message?: string }) : {};
-  if (!response.ok) {
-    throw new Error(parsed.message ?? "Publish failed");
+  await hydrateSampleBay();
+  try {
+    const response = await fetch(`${API_BASE}/reviews`, {
+      method: "POST",
+      credentials: "include",
+      body,
+    });
+    const text = await response.text();
+    let parsed: { review?: ReviewSummary; message?: string } | null = null;
+    if (text) {
+      try {
+        parsed = JSON.parse(text) as { review?: ReviewSummary; message?: string };
+      } catch {
+        parsed = null;
+      }
+    }
+    if (parsed && typeof parsed === "object" && response.ok && parsed.review) {
+      return parsed as { review: ReviewSummary };
+    }
+    if (parsed && typeof parsed === "object" && !response.ok && response.status !== 404 && response.status !== 405) {
+      throw new Error(parsed.message ?? "Publish failed");
+    }
+  } catch (err) {
+    if (err instanceof Error && err.message !== "Publish failed" && !/json|unexpected|fetch/i.test(err.message)) {
+      throw err;
+    }
   }
-  return parsed as { review: ReviewSummary };
+  if (!loadSampleSession()) throw new Error("Publish failed");
+  const published = samplePublishReview({
+    type: input.type,
+    carModelId: input.carModelId,
+    carModelBId: input.carModelBId,
+    title: input.title,
+  });
+  await persistSampleBay();
+  return published;
 }
 
 export function unpublishReview(id: number): Promise<{ ok: boolean; status: string }> {
-  return request(`/reviews/${id}/unpublish`, { method: "POST" });
+  return bayRequest(`/reviews/${id}/unpublish`, { method: "POST" }, () => sampleUnpublishReview(id));
 }
 
 export function likeReview(id: number): Promise<{ ok: boolean; liked: true; likeCount: number }> {
-  return request(`/reviews/${id}/like`, { method: "POST" });
+  return bayRequest(`/reviews/${id}/like`, { method: "POST" }, () => {
+    const res = sampleLikeReview(id, true);
+    return { ok: res.ok, liked: true as const, likeCount: res.likeCount };
+  });
 }
 
 export function unlikeReview(id: number): Promise<{ ok: boolean; liked: false; likeCount: number }> {
-  return request(`/reviews/${id}/like`, { method: "DELETE" });
+  return bayRequest(`/reviews/${id}/like`, { method: "DELETE" }, () => {
+    const res = sampleLikeReview(id, false);
+    return { ok: res.ok, liked: false as const, likeCount: res.likeCount };
+  });
 }
 
 export function fetchFeaturedReview(): Promise<{ review: ReviewSummary | null }> {
-  return request("/reviews/featured");
+  return bayRequest("/reviews/featured", undefined, () => sampleFeaturedReview(), { public: true });
 }
 
 export function featureReview(id: number): Promise<{ ok: boolean; review: ReviewSummary }> {
-  return request(`/reviews/${id}/feature`, { method: "POST" });
+  return bayRequest(`/reviews/${id}/feature`, { method: "POST" }, () => {
+    const res = sampleFeatureReview(id, true);
+    if (!res.review) throw new Error("Review not found.");
+    return { ok: true, review: res.review };
+  });
 }
 
 export function unfeatureReview(id: number): Promise<{ ok: boolean; review: ReviewSummary | null }> {
-  return request(`/reviews/${id}/feature`, { method: "DELETE" });
+  return bayRequest(`/reviews/${id}/feature`, { method: "DELETE" }, () => sampleFeatureReview(id, false));
 }
 
 export function reviewVideoSrc(videoUrl: string): string {
@@ -1097,11 +1220,11 @@ export type AdminHomeStats = {
 };
 
 export function fetchAdminStats(): Promise<{ stats: AdminHomeStats }> {
-  return request("/admin/stats");
+  return bayRequest("/admin/stats", undefined, () => sampleAdminStats());
 }
 
 export function fetchAdminUsers(): Promise<{ users: AdminUser[] }> {
-  return request("/admin/users");
+  return bayRequest("/admin/users", undefined, () => sampleAdminUsers());
 }
 
 export function patchAdminUser(
@@ -1112,14 +1235,14 @@ export function patchAdminUser(
     accountStatus?: AdminUser["accountStatus"];
   },
 ): Promise<{ user: AdminUser }> {
-  return request(`/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+  return bayRequest(`/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(body) }, () => samplePatchAdminUser(id, body));
 }
 
 export function adjustAdminCoins(
   id: number,
   body: { delta: number; note?: string },
 ): Promise<{ balance: number; ledger: LedgerEntry[] }> {
-  return request(`/admin/users/${id}/coins`, { method: "POST", body: JSON.stringify(body) });
+  return bayRequest(`/admin/users/${id}/coins`, { method: "POST", body: JSON.stringify(body) }, () => sampleAdjustAdminCoins(id, body));
 }
 
 export type AdminCoinAdjustment = {
@@ -1138,33 +1261,33 @@ export type AdminCoinAdjustment = {
 export function fetchAdminCoinAdjustments(
   limit = 50,
 ): Promise<{ adjustments: AdminCoinAdjustment[] }> {
-  return request(`/admin/coin-adjustments?limit=${limit}`);
+  return bayRequest(`/admin/coin-adjustments?limit=${limit}`, undefined, () => sampleAdminCoinAdjustments(limit));
 }
 
 export function fetchAdminGarages(): Promise<{ garages: AdminGarage[] }> {
-  return request("/admin/garages");
+  return bayRequest("/admin/garages", undefined, () => sampleAdminGarages());
 }
 
 export function patchAdminGarage(
   id: number,
   body: Partial<Pick<AdminGarage, "name" | "city" | "tagline">>,
 ): Promise<{ garage: AdminGarage }> {
-  return request(`/admin/garages/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+  return bayRequest(`/admin/garages/${id}`, { method: "PATCH", body: JSON.stringify(body) }, () => samplePatchAdminGarage(id, body));
 }
 
 export function fetchAdminCarModels(): Promise<{ models: AdminCarModel[] }> {
-  return request("/admin/car-models");
+  return bayRequest("/admin/car-models", undefined, () => sampleAdminCarModels());
 }
 
 export function patchAdminCarModel(
   id: number,
   body: Partial<AdminCarModel>,
 ): Promise<{ model: AdminCarModel }> {
-  return request(`/admin/car-models/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+  return bayRequest(`/admin/car-models/${id}`, { method: "PATCH", body: JSON.stringify(body) }, () => samplePatchAdminCarModel(id, body));
 }
 
 export function fetchAdminListings(): Promise<{ listings: AdminListing[] }> {
-  return request("/admin/listings");
+  return bayRequest("/admin/listings", undefined, () => sampleAdminListings());
 }
 
 export function patchAdminListing(
@@ -1180,7 +1303,7 @@ export function patchAdminListing(
     garageId: number;
   }>,
 ): Promise<{ listing: AdminListing }> {
-  return request(`/admin/listings/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+  return bayRequest(`/admin/listings/${id}`, { method: "PATCH", body: JSON.stringify(body) }, () => samplePatchAdminListing(id, body));
 }
 
 export type FamilyInvite = {
@@ -1199,16 +1322,16 @@ export function fetchAdminInvites(): Promise<{
   invites: FamilyInvite[];
   requireInviteCode: boolean;
 }> {
-  return request("/admin/invites");
+  return bayRequest("/admin/invites", undefined, () => sampleAdminInvites());
 }
 
 export function setAdminRequireInvite(
   requireInviteCode: boolean,
 ): Promise<{ requireInviteCode: boolean }> {
-  return request("/admin/invites/require", {
+  return bayRequest("/admin/invites/require", {
     method: "PUT",
     body: JSON.stringify({ requireInviteCode }),
-  });
+  }, () => sampleSetRequireInvite(requireInviteCode));
 }
 
 export function createAdminInvite(body: {
@@ -1216,9 +1339,9 @@ export function createAdminInvite(body: {
   maxUses?: number | null;
   expiresAt?: string | null;
 }): Promise<{ invite: FamilyInvite }> {
-  return request("/admin/invites", { method: "POST", body: JSON.stringify(body) });
+  return bayRequest("/admin/invites", { method: "POST", body: JSON.stringify(body) }, () => sampleCreateInvite(body));
 }
 
 export function revokeAdminInvite(id: number): Promise<{ invite: FamilyInvite }> {
-  return request(`/admin/invites/${id}/revoke`, { method: "POST" });
+  return bayRequest(`/admin/invites/${id}/revoke`, { method: "POST" }, () => sampleRevokeInvite(id));
 }

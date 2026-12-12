@@ -5,6 +5,7 @@ import { useAuth } from "../auth-context";
 import { AuthShell } from "../components/AuthShell";
 import { PasswordField } from "../components/PasswordField";
 import { sampleSignUp } from "../sample-auth";
+import { persistSampleBay } from "../sample-persist";
 
 const fieldClass =
   "w-full rounded-md border border-white/10 bg-bay-panel px-3 py-2.5 text-sm text-mist outline-none ring-lime/40 focus:ring-2";
@@ -75,6 +76,7 @@ export function SignUpPage() {
           throw err;
         }
         ({ user: next } = sampleSignUp({ email, password, displayName }));
+        await persistSampleBay();
       }
       setUser(next);
       await refresh();
@@ -103,9 +105,9 @@ export function SignUpPage() {
     >
       <div className="play-panel rounded-md border p-4 sm:p-5">
         <p className="mb-4 text-sm leading-relaxed text-steel">
-          On the public sample bay (no live API), signup opens a member session in this browser tab
-          only — passwords are not stored in the app. Use Sign in again with the same email in this
-          tab, or enter the sample bay as Brad from Sign in.
+          On the public sample bay (no live API), signup keeps the new member in this browser so
+          they can sign out, reload, and sign in again with the same email. Passwords are not stored
+          in the app. Brad can see those members under Admin → Accounts on this same browser.
         </p>
         <form
           method="post"

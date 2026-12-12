@@ -71,6 +71,36 @@ export function resetSampleTrade(): void {
   resetSampleListingPatches();
 }
 
+export function exportSampleTradeSnapshot(): {
+  purchases: Array<[number, PurchasedCar[]]>;
+  ledgers: Array<[number, LedgerEntry[]]>;
+  nextLedgerId: number;
+} {
+  return {
+    purchases: [...purchasesByUser.entries()].map(([id, rows]) => [id, rows.map((row) => ({ ...row }))]),
+    ledgers: [...ledgerByUser.entries()].map(([id, rows]) => [id, rows.map((row) => ({ ...row }))]),
+    nextLedgerId,
+  };
+}
+
+export function restoreSampleTradeSnapshot(snapshot: {
+  purchases?: Array<[number, PurchasedCar[]]>;
+  ledgers?: Array<[number, LedgerEntry[]]>;
+  nextLedgerId?: number;
+}): void {
+  purchasesByUser.clear();
+  ledgerByUser.clear();
+  for (const [id, rows] of snapshot.purchases ?? []) {
+    purchasesByUser.set(id, Array.isArray(rows) ? rows.map((row) => ({ ...row })) : []);
+  }
+  for (const [id, rows] of snapshot.ledgers ?? []) {
+    ledgerByUser.set(id, Array.isArray(rows) ? rows.map((row) => ({ ...row })) : []);
+  }
+  if (Number.isFinite(snapshot.nextLedgerId) && (snapshot.nextLedgerId ?? 0) >= 1) {
+    nextLedgerId = snapshot.nextLedgerId as number;
+  }
+}
+
 export function sampleBuyListing(
   user: User,
   listingId: number,
@@ -170,6 +200,46 @@ export function samplePurchaseHistory(): { purchases: PurchasedCar[] } {
 export function sampleSoldHistory(): { sales: [] } {
   requireSampleUser();
   return { sales: [] };
+}
+
+/** Credit coins in the sample bay (play rewards, gifts received). */
+export function sampleCreditCoins(
+  user: User,
+  delta: number,
+  reason: LedgerEntry["reason"],
+  note: string,
+  listingId: number | null,
+): number {
+  const amount = Math.trunc(delta);
+  const ledger = ensureLedger(user);
+  const balance = user.coinBalance + amount;
+  setSampleUserBalance(user.id, user.email, balance);
+  const entry: LedgerEntry = {
+    id: nextLedgerId,
+    delta: amount,
+    balanceAfter: balance,
+    reason,
+    listingId,
+    note,
+    createdAt: nowIso(),
+  };
+  nextLedgerId += 1;
+  ledger.unshift(entry);
+  return balance;
+}
+
+/** Debit coins in the sample bay (gifts sent). */
+export function sampleDebitCoins(
+  user: User,
+  amount: number,
+  reason: LedgerEntry["reason"],
+  note: string,
+): number {
+  const spend = Math.trunc(amount);
+  if (user.coinBalance < spend) {
+    throw new Error("Not enough Brad Coins to send this gift.");
+  }
+  return sampleCreditCoins(user, -spend, reason, note, null);
 }
 
 function sampleOwnedListings(userId: number) {
