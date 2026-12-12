@@ -37,10 +37,10 @@ export const SAMPLE_BRAD_USER: User = {
   coinBalance: 5000,
 };
 
-/** In-memory only — never restore admin from localStorage. */
+/** Current sample session for this browser. Restored from IndexedDB after reload. */
 let activeSampleUser: User | null = null;
 
-/** Members created via sample signup in this tab (sign-in can reopen them). */
+/** Members created via sample signup in this browser (sign-in can reopen them). */
 const sampleMembers = new Map<string, User>();
 let nextSampleMemberId = 100;
 
@@ -76,10 +76,71 @@ export function clearSampleSession(): void {
   activeSampleUser = null;
 }
 
-/** Test helper — clears sample members registered in this tab. */
+/** Test helper — clears sample members registered in this browser. */
 export function clearSampleMembers(): void {
   sampleMembers.clear();
   nextSampleMemberId = 100;
+}
+
+export function exportSampleAuthSnapshot(): {
+  members: User[];
+  nextMemberId: number;
+  session: User | null;
+} {
+  return {
+    members: listSampleMembers(),
+    nextMemberId: nextSampleMemberId,
+    session: activeSampleUser ? { ...activeSampleUser } : null,
+  };
+}
+
+export function restoreSampleAuthSnapshot(snapshot: {
+  members?: User[];
+  nextMemberId?: number;
+  session?: User | null;
+}): void {
+  sampleMembers.clear();
+  for (const member of snapshot.members ?? []) {
+    if (!member?.email) continue;
+    sampleMembers.set(normalizeSampleEmail(member.email), { ...member });
+  }
+  if (Number.isFinite(snapshot.nextMemberId) && (snapshot.nextMemberId ?? 0) >= 100) {
+    nextSampleMemberId = snapshot.nextMemberId as number;
+  }
+  activeSampleUser = snapshot.session ? { ...snapshot.session } : null;
+}
+
+export function listSampleMembers(): User[] {
+  return [...sampleMembers.values()].map((user) => ({ ...user }));
+}
+
+export function updateSampleProfile(input: {
+  displayName: string;
+  bio?: string;
+}): User {
+  if (!activeSampleUser) {
+    throw new Error("Sign in to update your sample bay profile.");
+  }
+  const displayName = input.displayName.trim().slice(0, 120);
+  if (!displayName) throw new Error("Display name is required.");
+  const bio = (input.bio ?? "").trim().slice(0, 160);
+  activeSampleUser = { ...activeSampleUser, displayName, bio };
+  const key = normalizeSampleEmail(activeSampleUser.email);
+  const member = sampleMembers.get(key);
+  if (member) sampleMembers.set(key, { ...member, displayName, bio });
+  return { ...activeSampleUser };
+}
+
+export function replaceSampleUser(next: User): User {
+  if (activeSampleUser && activeSampleUser.id === next.id) {
+    activeSampleUser = { ...next };
+  }
+  for (const [email, member] of sampleMembers) {
+    if (member.id === next.id) {
+      sampleMembers.set(email, { ...next });
+    }
+  }
+  return { ...next };
 }
 
 /** Keep the in-tab sample wallet in sync after a purchase or similar spend. */

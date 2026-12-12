@@ -5,6 +5,7 @@ import { useAuth } from "../auth-context";
 import { AuthShell } from "../components/AuthShell";
 import { PasswordField } from "../components/PasswordField";
 import { enterSampleBayAsBrad } from "../sample-auth";
+import { persistSampleBay } from "../sample-persist";
 
 const fieldClass =
   "w-full rounded-md border border-white/10 bg-bay-panel px-3 py-2.5 text-sm text-mist outline-none ring-lime/40 focus:ring-2";
@@ -40,6 +41,7 @@ export function SignInPage() {
   async function onEnterSampleBay() {
     setError(null);
     const { user: next } = enterSampleBayAsBrad();
+    await persistSampleBay();
     setUser(next);
     await refresh();
     navigate("/", { replace: true });
