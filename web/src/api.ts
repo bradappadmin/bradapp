@@ -74,6 +74,14 @@ import {
   sampleWeeklyCup,
 } from "./sample-bay";
 import {
+  sampleBayGameHistory,
+  sampleBayGamesStatus,
+  sampleFinishBayGame,
+  sampleStartBayGame,
+  type BayGameFinish,
+  type BayGameStart,
+} from "./sample-games";
+import {
   sampleBuyListing,
   sampleGarage,
   sampleLedger,
@@ -1349,4 +1357,53 @@ export function createAdminInvite(body: {
 
 export function revokeAdminInvite(id: number): Promise<{ invite: FamilyInvite }> {
   return bayRequest(`/admin/invites/${id}/revoke`, { method: "POST" }, () => sampleRevokeInvite(id));
+}
+
+export type { BayGameFinish, BayGameStart };
+
+export function fetchBayGamesStatus(): Promise<{
+  dailyCap: number;
+  playedToday: number;
+  remainingToday: number;
+}> {
+  return bayRequest("/play/games", undefined, () => sampleBayGamesStatus());
+}
+
+export function fetchBayGameHistory(): Promise<{
+  rounds: Array<{
+    id: number;
+    game: string;
+    mode: string;
+    score: number | null;
+    result: string | null;
+    coinsAwarded: number;
+    finishedAt: string | null;
+  }>;
+}> {
+  return bayRequest("/play/games/history", undefined, () => sampleBayGameHistory());
+}
+
+export function startBayGame(input: {
+  game: string;
+  mode: "solo" | "challenge";
+  opponentUserId?: number;
+}): Promise<BayGameStart> {
+  return bayRequest("/play/games/start", { method: "POST", body: JSON.stringify(input) }, () =>
+    sampleStartBayGame(input),
+  );
+}
+
+export function finishBayGame(input: {
+  roundId: number;
+  tiles?: number[];
+  moves?: number;
+  elapsedMs?: number;
+  guess?: number;
+  choice?: string;
+  reactionMs?: number;
+  falseStart?: boolean;
+}): Promise<BayGameFinish> {
+  return bayRequest("/play/games/finish", { method: "POST", body: JSON.stringify(input) }, () =>
+    sampleFinishBayGame(input),
+  );
 }

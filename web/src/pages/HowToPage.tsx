@@ -238,11 +238,18 @@ const STEPS: Step[] = [
     cta: "Open My cars",
   },
   {
+    id: "play-games",
+    title: "Play bay games",
+    body: "Play opens a games bay: Top Trumps, car puzzle, guess the logo, guess the horsepower, guess the year, name that car, higher horsepower, and drag-race lights. Each extra game can be played on your own or as a challenge against another member. A strong solo round pays +17 BC, a challenge win pays +25 BC, and paid bay-game rounds are capped each Europe/London day. Top Trumps is the next step.",
+    to: "/play",
+    cta: "Open Play",
+  },
+  {
     id: "play",
     title: "Play Top Trumps",
     body: "Put one of your cars up against the house or another member. Pick a category — higher BHP and top speed win; lower 0–60 wins. Challenge from a listing, Favourites, a public garage, Challenge to Top Trumps on the Members directory (not yourself), or Challenge to Top Trumps on the leaderboard standings and cup (not yourself), then rematch on Play when you’re done. TrumpCard studio motion is the next step. No car in the bay yet? Play shows an empty bay with Browse cars / My garage / Members. Playing earns Brad Coins. Win streaks pay extras: 3 wins +15 BC, 5 wins +40 BC (a loss resets the streak).",
-    to: "/play",
-    cta: "Open Play",
+    to: "/play?game=top-trumps",
+    cta: "Open Top Trumps",
   },
   {
     id: "play-trumpcard-motion",

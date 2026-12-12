@@ -22,6 +22,10 @@ import {
   restoreSampleBayAdminSnapshot,
 } from "./sample-bay";
 import {
+  exportSampleGamesSnapshot,
+  restoreSampleGamesSnapshot,
+} from "./sample-games";
+import {
   exportSampleTradeSnapshot,
   restoreSampleTradeSnapshot,
 } from "./sample-trade";
@@ -43,6 +47,8 @@ function asSnapshot(): SampleBaySnapshot {
     ledgers: trade.ledgers,
     nextLedgerId: trade.nextLedgerId,
     removedUserIds: exportSampleBayAdminSnapshot().removedUserIds,
+    gameRounds: exportSampleGamesSnapshot().rounds,
+    nextGameRoundId: exportSampleGamesSnapshot().nextRoundId,
   };
 }
 
@@ -68,6 +74,10 @@ export async function hydrateSampleBay(): Promise<void> {
           nextLedgerId: snapshot.nextLedgerId,
         });
         restoreSampleBayAdminSnapshot({ removedUserIds: snapshot.removedUserIds });
+        restoreSampleGamesSnapshot({
+          rounds: snapshot.gameRounds as Parameters<typeof restoreSampleGamesSnapshot>[0]["rounds"],
+          nextRoundId: snapshot.nextGameRoundId,
+        });
       }
       hydrated = true;
     })().catch(() => {

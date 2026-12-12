@@ -8,6 +8,7 @@ import { createCarsRouter } from "./cars-routes.js";
 import { createFavouritesRouter } from "./favourites-routes.js";
 import { createLeaderboardRouter } from "./leaderboard-routes.js";
 import { createMembersRouter } from "./members-routes.js";
+import { createBayGameRouter } from "./bay-game-routes.js";
 import { createPlayRouter } from "./play-routes.js";
 import { createReviewsRouter } from "./reviews-routes.js";
 import { createTradeRouter } from "./trade-routes.js";
@@ -37,6 +38,7 @@ export function createApp(): Express {
   app.use("/activity", createActivityRouter());
   app.use("/trade", createTradeRouter());
   app.use("/play", createPlayRouter());
+  app.use("/play", createBayGameRouter());
   app.use("/reviews", createReviewsRouter());
   app.use("/admin", createAdminRouter());
 

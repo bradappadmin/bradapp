@@ -71,6 +71,7 @@ describe("HowToPage Midnight Garage UI", () => {
       screen.getByRole("heading", { name: "Top Trumps peek on My cars" }),
     ).toBeInTheDocument();
     expect(document.getElementById("garage-trump-stats")).not.toBeNull();
+    expect(screen.getByRole("heading", { name: "Play bay games" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Play Top Trumps" })).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Play TrumpCard studio motion" }),

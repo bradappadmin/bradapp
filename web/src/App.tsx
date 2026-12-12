@@ -23,7 +23,8 @@ import { ReviewDetailPage } from "./pages/ReviewDetailPage";
 import { ReviewsPage } from "./pages/ReviewsPage";
 import { SignInPage } from "./pages/SignInPage";
 import { SignUpPage } from "./pages/SignUpPage";
-import { TopTrumpsPage } from "./pages/TopTrumpsPage";
+import { BayGamePage } from "./pages/BayGamePage";
+import { PlayPage } from "./pages/PlayPage";
 import { TradeHistoryPage } from "./pages/TradeHistoryPage";
 import { TradesPage } from "./pages/TradesPage";
 import { ToastProvider } from "./toast-context";
@@ -43,8 +44,9 @@ export function App() {
           <Route path="/members" element={<MembersPage />} />
           <Route path="/members/:id" element={<MemberProfilePage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
-          <Route path="/play" element={<TopTrumpsPage />} />
+          <Route path="/play" element={<PlayPage />} />
           <Route path="/play/history" element={<MatchHistoryPage />} />
+          <Route path="/play/:gameId" element={<BayGamePage />} />
           <Route path="/trades" element={<TradesPage />} />
           <Route path="/trades/history" element={<TradeHistoryPage />} />
           <Route path="/reviews" element={<ReviewsPage />} />

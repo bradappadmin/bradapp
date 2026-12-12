@@ -155,6 +155,16 @@ function findSampleUser(id: number): User | undefined {
   return allSampleUsers().find((user) => user.id === id);
 }
 
+/** Live sample user, including demo-family balances kept for this browser. */
+export function sampleBayUser(id: number): User | undefined {
+  const found = findSampleUser(id);
+  return found ? withLiveBalance(found) : undefined;
+}
+
+export function sampleRememberBayBalance(user: User, balance: number): User {
+  return rememberBalance(user, balance);
+}
+
 export function resetSampleBay(): void {
   adminPatches.clear();
   garagePatches.clear();

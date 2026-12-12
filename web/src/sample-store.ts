@@ -36,6 +36,8 @@ export type SampleBaySnapshot = {
   ledgers: Array<[number, unknown[]]>;
   nextLedgerId: number;
   removedUserIds?: number[];
+  gameRounds?: unknown[];
+  nextGameRoundId?: number;
 };
 
 const memory = new Map<string, SampleBaySnapshot>();
