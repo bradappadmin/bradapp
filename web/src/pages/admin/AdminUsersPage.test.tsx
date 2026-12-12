@@ -78,7 +78,6 @@ describe("AdminUsersPage accounts search", () => {
       ledger: [],
     });
     vi.mocked(api.deleteAdminUser).mockResolvedValue({ ok: true, removedUserId: 10 });
-    vi.spyOn(window, "confirm").mockReturnValue(true);
   });
 
   it("searches by name/email and filters with type chips", async () => {
@@ -235,6 +234,8 @@ describe("AdminUsersPage accounts search", () => {
     const samRow = screen.getByText("Sam Bay").closest("li");
     expect(samRow).not.toBeNull();
     await user.click(within(samRow as HTMLElement).getByRole("button", { name: "Remove account Sam Bay" }));
+    expect(screen.getByRole("dialog", { name: "Confirm account removal" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Confirm remove" }));
     await waitFor(() => {
       expect(api.deleteAdminUser).toHaveBeenCalledWith(10);
     });

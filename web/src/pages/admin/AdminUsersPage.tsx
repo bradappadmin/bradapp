@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import * as api from "../../api";
 import type { AdminUser } from "../../api";
@@ -34,6 +34,8 @@ function AdminUsersInner() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [pendingRemove, setPendingRemove] = useState<AdminUser | null>(null);
+  const statusRef = useRef<HTMLDivElement | null>(null);
   const [coinDelta, setCoinDelta] = useState<Record<number, string>>({});
   const [busyId, setBusyId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,6 +61,13 @@ function AdminUsersInner() {
   useEffect(() => {
     setDraft(qFromUrl);
   }, [qFromUrl]);
+
+  useEffect(() => {
+    if (!pendingRemove && !message) return;
+    if (typeof statusRef.current?.scrollIntoView === "function") {
+      statusRef.current.scrollIntoView({ block: "center" });
+    }
+  }, [pendingRemove, message]);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,19 +148,24 @@ function AdminUsersInner() {
     }
   }
 
-  async function removeAccount(row: AdminUser) {
+  function removeAccount(row: AdminUser) {
     if (row.id === user?.id) {
       setError("You cannot remove your own account.");
       return;
     }
-    const confirmed = window.confirm(
-      `Remove ${row.displayName} from BradApp? This takes the account out of the system and cannot be undone.`,
-    );
-    if (!confirmed) return;
+    setError(null);
+    setMessage(null);
+    setPendingRemove(row);
+  }
+
+  async function confirmRemove() {
+    if (!pendingRemove) return;
+    const row = pendingRemove;
     setBusyId(row.id);
     setError(null);
     try {
       await api.deleteAdminUser(row.id);
+      setPendingRemove(null);
       setMessage(`${row.displayName} was removed from the system.`);
       await reload();
     } catch (err) {
@@ -199,8 +213,40 @@ function AdminUsersInner() {
         </>
       }
     >
-      {error ? <p className="mt-4 text-sm text-rose">{error}</p> : null}
-      {message ? <p className="mt-4 text-sm text-lime">{message}</p> : null}
+      <div ref={statusRef}>
+        {error ? <p className="mt-4 text-sm text-rose">{error}</p> : null}
+        {message ? <p className="mt-4 text-sm text-lime">{message}</p> : null}
+        {pendingRemove ? (
+          <div
+            className="mt-4 rounded-md border border-rose/40 bg-rose/10 p-4"
+            role="dialog"
+            aria-label="Confirm account removal"
+          >
+            <p className="text-sm text-mist">
+              Remove {pendingRemove.displayName} from BradApp? This takes the account out of the
+              system and cannot be undone.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busyId === pendingRemove.id}
+                onClick={() => void confirmRemove()}
+                className="rounded-md bg-rose px-3 py-2 text-sm font-semibold text-white"
+              >
+                Confirm remove
+              </button>
+              <button
+                type="button"
+                disabled={busyId === pendingRemove.id}
+                onClick={() => setPendingRemove(null)}
+                className="rounded-md border border-white/15 px-3 py-2 text-sm text-mist"
+              >
+                Keep account
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
 
       <form
         onSubmit={onSubmit}
