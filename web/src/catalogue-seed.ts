@@ -71,9 +71,36 @@ export function buildSampleListings(): SeedListingDetail[] {
 
 let cachedListings: SeedListingDetail[] | null = null;
 
+type SampleListingPatch = Partial<
+  Pick<ListingDetail, "ownerUserId" | "ownerLabel" | "status" | "coinPrice" | "colour">
+>;
+
+/** In-tab ownership after sample-bay buys. Seed cache stays the original stock. */
+const listingPatches = new Map<number, SampleListingPatch>();
+
 function allListings(): SeedListingDetail[] {
   if (!cachedListings) cachedListings = buildSampleListings();
-  return cachedListings;
+  if (listingPatches.size === 0) return cachedListings;
+  return cachedListings.map((listing) => {
+    const patch = listingPatches.get(listing.id);
+    return patch ? { ...listing, ...patch } : listing;
+  });
+}
+
+export function patchSampleListing(
+  id: number,
+  patch: SampleListingPatch,
+): ListingDetail | null {
+  const base = (cachedListings ?? buildSampleListings()).find((listing) => listing.id === id);
+  if (!base) return null;
+  if (!cachedListings) cachedListings = buildSampleListings();
+  listingPatches.set(id, { ...listingPatches.get(id), ...patch });
+  return { ...base, ...listingPatches.get(id) };
+}
+
+/** Test helper — restore seed stock after sample-bay purchases. */
+export function resetSampleListingPatches(): void {
+  listingPatches.clear();
 }
 
 function uniqueSorted(values: string[]): string[] {

@@ -1,6 +1,6 @@
 {
-  "buildCommand": "npm run build --workspace=web",
-  "outputDirectory": "web/dist",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "installCommand": "npm install",
   "framework": null,
   "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]

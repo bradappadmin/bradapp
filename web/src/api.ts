@@ -12,6 +12,14 @@ import {
   sampleSignIn,
   sampleSignUp,
 } from "./sample-auth";
+import {
+  sampleBuyListing,
+  sampleGarage,
+  sampleLedger,
+  samplePurchaseHistory,
+  sampleSoldHistory,
+  sampleWallet,
+} from "./sample-trade";
 import type { User } from "./types";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
@@ -95,11 +103,18 @@ async function attemptAuthRequest<T>(
     if (
       status === 404 ||
       status === 405 ||
+      status === 500 ||
       status === 501 ||
       status === 502 ||
       status === 503 ||
       !isJsonObject(body)
     ) {
+      // 500 with a JSON body is a live API error; empty/plain 500 is a static
+      // host or Vite proxy miss (API not running).
+      if (status === 500 && isJsonObject(body)) {
+        const err = body as ApiErrorBody;
+        return { kind: "reject", message: err.message ?? err.error ?? "Request failed" };
+      }
       return { kind: "unreachable" };
     }
     if (!ok) {
@@ -483,15 +498,31 @@ export type GarageCar = {
   garageCity: string;
 };
 
+/**
+ * Trade routes on a static host answer with 405 or SPA HTML. When a sample
+ * session is open, fall back to the in-tab bay instead of "Request failed".
+ */
+async function tradeRequest<T>(
+  path: string,
+  init: RequestInit | undefined,
+  sample: () => T,
+): Promise<T> {
+  const attempt = await attemptAuthRequest<T>(path, init);
+  if (attempt.kind === "ok") return attempt.data;
+  if (attempt.kind === "reject") throw new Error(attempt.message);
+  if (loadSampleSession()) return sample();
+  throw new Error("Request failed");
+}
+
 export function fetchWallet(): Promise<{ balance: number; ledger: LedgerEntry[] }> {
-  return request("/trade/wallet");
+  return tradeRequest("/trade/wallet", undefined, () => sampleWallet());
 }
 
 export function fetchLedger(
   limit = 100,
 ): Promise<{ balance: number; ledger: LedgerEntry[] }> {
   const qs = new URLSearchParams({ limit: String(limit) }).toString();
-  return request(`/trade/ledger?${qs}`);
+  return tradeRequest(`/trade/ledger?${qs}`, undefined, () => sampleLedger(limit));
 }
 
 export function fetchGarage(): Promise<{
@@ -499,7 +530,7 @@ export function fetchGarage(): Promise<{
   totalValue: number;
   showcaseListingId: number | null;
 }> {
-  return request("/trade/garage");
+  return tradeRequest("/trade/garage", undefined, () => sampleGarage());
 }
 
 /** Pin or unpin the public garage showcase car. Pass null to unpin. */
@@ -527,7 +558,7 @@ export type SoldCar = {
 };
 
 export function fetchSoldHistory(): Promise<{ sales: SoldCar[] }> {
-  return request("/trade/sold");
+  return tradeRequest("/trade/sold", undefined, () => sampleSoldHistory());
 }
 
 export type PurchasedCar = {
@@ -545,11 +576,15 @@ export type PurchasedCar = {
 };
 
 export function fetchPurchaseHistory(): Promise<{ purchases: PurchasedCar[] }> {
-  return request("/trade/purchases");
+  return tradeRequest("/trade/purchases", undefined, () => samplePurchaseHistory());
 }
 
 export function buyListing(id: number): Promise<{ ok: boolean; listingId: number; coinPrice: number; balance: number }> {
-  return request(`/trade/listings/${id}/buy`, { method: "POST" });
+  return tradeRequest(`/trade/listings/${id}/buy`, { method: "POST" }, () => {
+    const sample = loadSampleSession();
+    if (!sample) throw new Error("Request failed");
+    return sampleBuyListing(sample.user, id);
+  });
 }
 
 export function sellListing(

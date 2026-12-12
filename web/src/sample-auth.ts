@@ -82,6 +82,19 @@ export function clearSampleMembers(): void {
   nextSampleMemberId = 100;
 }
 
+/** Keep the in-tab sample wallet in sync after a purchase or similar spend. */
+export function setSampleUserBalance(userId: number, email: string, balance: number): User | null {
+  if (activeSampleUser && activeSampleUser.id === userId) {
+    activeSampleUser = { ...activeSampleUser, coinBalance: balance };
+  }
+  const key = normalizeSampleEmail(email);
+  const member = sampleMembers.get(key);
+  if (member && member.id === userId) {
+    sampleMembers.set(key, { ...member, coinBalance: balance });
+  }
+  return activeSampleUser && activeSampleUser.id === userId ? activeSampleUser : null;
+}
+
 export function loadSampleSession(): {
   user: User;
   dailyLogin: SampleDailyLogin;
