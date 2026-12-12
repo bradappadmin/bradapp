@@ -233,15 +233,15 @@ describe("AdminUsersPage accounts search", () => {
     expect(await screen.findByText("Sam Bay")).toBeInTheDocument();
     const samRow = screen.getByText("Sam Bay").closest("li");
     expect(samRow).not.toBeNull();
-    await user.click(within(samRow as HTMLElement).getByRole("button", { name: "Remove account Sam Bay" }));
-    expect(screen.getByRole("dialog", { name: "Confirm account removal" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Confirm remove" }));
+    await user.click(within(samRow as HTMLElement).getByRole("button", { name: "Delete account Sam Bay" }));
+    expect(screen.getByRole("dialog", { name: "Confirm account deletion" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Confirm delete" }));
     await waitFor(() => {
       expect(api.deleteAdminUser).toHaveBeenCalledWith(10);
     });
-    expect(await screen.findByText("Sam Bay was removed from the system.")).toBeInTheDocument();
+    expect(await screen.findByText("Sam Bay was deleted from the system.")).toBeInTheDocument();
     expect(screen.queryByText("Sam Bay")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Remove account Brad" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete account Brad" })).toBeDisabled();
   });
 
   it("shows No matches and Clear filters when Find yields none", async () => {

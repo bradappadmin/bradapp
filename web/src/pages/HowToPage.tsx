@@ -497,7 +497,7 @@ const STEPS: Step[] = [
   {
     id: "admin-open-member",
     title: "Open a member from Accounts",
-    body: "On Accounts, Open member on a row takes you to that member’s public garage (/members/:id) — same in-app pattern as Open listing from inventory. Find an account, Clear filters, type chips, Quick amount chips, Adjust coins, Save name, Freeze, and Remove account stay on the row. Remove account takes a member out of the system after a confirm. Open member from Coin adjustments is the next step.",
+    body: "On Accounts, Open member on a row takes you to that member’s public garage (/members/:id) — same in-app pattern as Open listing from inventory. Find an account, Clear filters, type chips, Quick amount chips, Adjust coins, Save name, and Freeze stay on the row. Delete account sits beside the member name and takes that account out of the system after a confirm. Open member from Coin adjustments is the next step.",
     to: "/admin/users",
     cta: "Open Accounts",
     adminOnly: true,

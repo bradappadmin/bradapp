@@ -166,7 +166,7 @@ function AdminUsersInner() {
     try {
       await api.deleteAdminUser(row.id);
       setPendingRemove(null);
-      setMessage(`${row.displayName} was removed from the system.`);
+      setMessage(`${row.displayName} was deleted from the system.`);
       await reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not remove that account");
@@ -203,7 +203,8 @@ function AdminUsersInner() {
       description={
         <>
           Correct friend and family accounts. Freeze blocks sign-in until unfrozen — Napwood can
-          freeze Brad; Brad cannot freeze Napwood. Remove account takes a member out of the system.
+          freeze Brad; Brad cannot freeze Napwood. Delete account on a member row takes that account
+          out of the system.
           Coin changes write an <code>admin_adjust</code>{" "}
           ledger row. See the full trail on{" "}
           <Link to="/admin/coin-history" className="text-lime no-underline hover:underline">
@@ -220,10 +221,10 @@ function AdminUsersInner() {
           <div
             className="mt-4 rounded-md border border-rose/40 bg-rose/10 p-4"
             role="dialog"
-            aria-label="Confirm account removal"
+            aria-label="Confirm account deletion"
           >
             <p className="text-sm text-mist">
-              Remove {pendingRemove.displayName} from BradApp? This takes the account out of the
+              Delete {pendingRemove.displayName} from BradApp? This takes the account out of the
               system and cannot be undone.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -233,7 +234,7 @@ function AdminUsersInner() {
                 onClick={() => void confirmRemove()}
                 className="rounded-md bg-rose px-3 py-2 text-sm font-semibold text-white"
               >
-                Confirm remove
+                Confirm delete
               </button>
               <button
                 type="button"
@@ -398,7 +399,25 @@ function AdminUsersInner() {
           {visible.map((row) => (
             <li key={row.id} className="admin-row grid gap-4 py-5 lg:grid-cols-[1.4fr_1fr]">
               <div className="min-w-0">
-                <p className="font-display text-lg text-mist break-words">{row.displayName}</p>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <p className="font-display text-lg text-mist break-words">{row.displayName}</p>
+                  <button
+                    type="button"
+                    disabled={busyId === row.id || row.id === user?.id}
+                    onClick={() => void removeAccount(row)}
+                    className="rounded-md border border-rose/50 bg-rose/10 px-3 py-2 text-sm font-semibold text-rose transition hover:bg-rose/20 disabled:opacity-50"
+                    aria-label={`Delete account ${row.displayName}`}
+                    title={
+                      row.id === user?.id
+                        ? "You cannot delete your own account"
+                        : user?.role === "admin" && row.role !== "member"
+                          ? "Brad can only delete members"
+                          : "Delete this account from the system"
+                    }
+                  >
+                    Delete account
+                  </button>
+                </div>
                 <p className="text-sm text-steel break-all">{row.email}</p>
                 <p className="mt-1 text-sm text-steel">
                   {row.role} · {row.accountStatus} · {formatCoins(row.coinBalance)}
@@ -454,20 +473,6 @@ function AdminUsersInner() {
                         {row.accountStatus === "frozen" ? "Unfreeze" : "Reopen"}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      disabled={busyId === row.id || row.id === user?.id}
-                      onClick={() => void removeAccount(row)}
-                      className="rounded-md border border-rose/50 bg-rose/10 px-3 py-2 text-sm text-rose transition hover:bg-rose/20"
-                      aria-label={`Remove account ${row.displayName}`}
-                      title={
-                        user?.role === "admin" && row.role !== "member"
-                          ? "Brad can only remove members"
-                          : "Remove this account from the system"
-                      }
-                    >
-                      Remove account
-                    </button>
                   </div>
                 </div>
               </div>
