@@ -26,6 +26,29 @@ const userPatchSchema = z.object({
 
 type AccountStatus = z.infer<typeof accountStatusSchema>;
 
+/** Who may remove whom. Same family rules as freeze/close: Brad may remove members only. */
+function canRemoveAccount(
+  actorRole: Role,
+  actorId: number,
+  targetId: number,
+  targetRole: Role,
+): { ok: true } | { ok: false; message: string } {
+  if (actorId === targetId) {
+    return { ok: false, message: "You cannot remove your own account." };
+  }
+  if (actorRole === "super_admin") return { ok: true };
+  if (actorRole === "admin") {
+    if (targetRole === "super_admin") {
+      return { ok: false, message: "Brad cannot remove Napwood’s account." };
+    }
+    if (targetRole === "admin") {
+      return { ok: false, message: "Brad cannot remove other admin accounts." };
+    }
+    return { ok: true };
+  }
+  return { ok: false, message: "Not allowed." };
+}
+
 /** Who may freeze/close/reopen whom. Parent may freeze Brad; Brad may not touch parent. */
 function canChangeAccountStatus(
   actorRole: Role,
@@ -274,6 +297,57 @@ export function createAdminRouter(): Router {
         accountStatus: u.account_status,
       },
     });
+  });
+
+  router.delete("/users/:id", async (req, res: Response) => {
+    const actor = (req as unknown as AuthedRequest).user;
+    const userId = Number(req.params.id);
+    if (!Number.isFinite(userId) || userId <= 0) {
+      res.status(400).json({ error: "validation_error", message: "Invalid user id" });
+      return;
+    }
+
+    const pool = getPool();
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [rows] = await connection.query<(RowDataPacket & { id: number; role: Role; email: string })[]>(
+        "SELECT id, role, email FROM users WHERE id = ? FOR UPDATE",
+        [userId],
+      );
+      const existing = rows[0];
+      if (!existing) {
+        await connection.rollback();
+        res.status(404).json({ error: "not_found", message: "User not found." });
+        return;
+      }
+      const allowed = canRemoveAccount(actor.role, actor.id, userId, existing.role);
+      if (!allowed.ok) {
+        await connection.rollback();
+        res.status(403).json({ error: "forbidden", message: allowed.message });
+        return;
+      }
+
+      await connection.query(
+        `UPDATE listings l
+         INNER JOIN garages g ON g.id = l.garage_id
+         SET l.owner_user_id = NULL, l.owner_label = g.name, l.status = 'available'
+         WHERE l.owner_user_id = ?`,
+        [userId],
+      );
+      await connection.query(
+        "UPDATE family_invite_codes SET created_by_user_id = ? WHERE created_by_user_id = ?",
+        [actor.id, userId],
+      );
+      await connection.query("DELETE FROM users WHERE id = ?", [userId]);
+      await connection.commit();
+      res.json({ ok: true, removedUserId: userId });
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
   });
 
   router.get("/coin-adjustments", async (req, res: Response) => {

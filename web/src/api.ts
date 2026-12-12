@@ -47,6 +47,7 @@ import {
   samplePatchAdminCarModel,
   samplePatchAdminGarage,
   samplePatchAdminListing,
+  sampleDeleteAdminUser,
   samplePatchAdminUser,
   samplePlayHouse,
   samplePlayPvp,
@@ -1225,6 +1226,10 @@ export function fetchAdminStats(): Promise<{ stats: AdminHomeStats }> {
 
 export function fetchAdminUsers(): Promise<{ users: AdminUser[] }> {
   return bayRequest("/admin/users", undefined, () => sampleAdminUsers());
+}
+
+export function deleteAdminUser(id: number): Promise<{ ok: true; removedUserId: number }> {
+  return bayRequest(`/admin/users/${id}`, { method: "DELETE" }, () => sampleDeleteAdminUser(id));
 }
 
 export function patchAdminUser(

@@ -18,6 +18,10 @@ import {
   type SampleBaySnapshot,
 } from "./sample-store";
 import {
+  exportSampleBayAdminSnapshot,
+  restoreSampleBayAdminSnapshot,
+} from "./sample-bay";
+import {
   exportSampleTradeSnapshot,
   restoreSampleTradeSnapshot,
 } from "./sample-trade";
@@ -38,6 +42,7 @@ function asSnapshot(): SampleBaySnapshot {
     purchases: trade.purchases,
     ledgers: trade.ledgers,
     nextLedgerId: trade.nextLedgerId,
+    removedUserIds: exportSampleBayAdminSnapshot().removedUserIds,
   };
 }
 
@@ -62,6 +67,7 @@ export async function hydrateSampleBay(): Promise<void> {
           ledgers: (snapshot.ledgers ?? []) as Array<[number, LedgerEntry[]]>,
           nextLedgerId: snapshot.nextLedgerId,
         });
+        restoreSampleBayAdminSnapshot({ removedUserIds: snapshot.removedUserIds });
       }
       hydrated = true;
     })().catch(() => {

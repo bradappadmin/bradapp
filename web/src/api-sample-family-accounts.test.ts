@@ -90,5 +90,17 @@ describe("sample family accounts on the static host", () => {
 
     const invites = await api.fetchAdminInvites();
     expect(Array.isArray(invites.invites)).toBe(true);
+
+    const cousin = accounts.users.find((user) => user.email === "cousin@example.com");
+    expect(cousin).toBeTruthy();
+    const removed = await api.deleteAdminUser(cousin!.id);
+    expect(removed.ok).toBe(true);
+    const after = await api.fetchAdminUsers();
+    expect(after.users.some((user) => user.email === "cousin@example.com")).toBe(false);
+
+    await api.signOut();
+    await expect(
+      api.signIn({ email: "cousin@example.com", password: "anything-after-reload" }),
+    ).rejects.toThrow(/incorrect/i);
   });
 });

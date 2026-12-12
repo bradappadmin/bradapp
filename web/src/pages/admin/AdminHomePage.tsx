@@ -11,7 +11,7 @@ const SECTIONS = [
   {
     to: "/admin/users",
     title: "Accounts",
-    body: "List members, correct names, freeze or close accounts, adjust Brad Coins.",
+    body: "List members, correct names, freeze accounts, remove members, and adjust Brad Coins.",
   },
   {
     to: "/admin/invites",

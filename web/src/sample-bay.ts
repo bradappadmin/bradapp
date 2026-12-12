@@ -37,6 +37,7 @@ import {
   SAMPLE_BRAD_USER,
   listSampleMembers,
   loadSampleSession,
+  removeSampleMemberById,
   replaceSampleUser,
   sampleDailyLogin,
   setSampleUserBalance,
@@ -63,6 +64,7 @@ const CUE_CARDS: CueCard[] = [
   { id: "value", title: "Value", prompt: "Would you spend the Brad Coins?" },
 ];
 
+const removedUserIds = new Set<number>();
 const adminPatches = new Map<number, Partial<AdminUser>>();
 const garagePatches = new Map<number, Partial<AdminGarage>>();
 const modelPatches = new Map<number, Partial<AdminCarModel>>();
@@ -143,8 +145,10 @@ function allSampleUsers(): User[] {
   const signedUp = listSampleMembers();
   const byId = new Map<number, User>();
   for (const user of [brad, ...demo, ...signedUp]) byId.set(user.id, withLiveBalance(user));
-  if (session) byId.set(session.user.id, withLiveBalance(session.user));
-  return [...byId.values()];
+  if (session && !removedUserIds.has(session.user.id)) {
+    byId.set(session.user.id, withLiveBalance(session.user));
+  }
+  return [...byId.values()].filter((user) => !removedUserIds.has(user.id));
 }
 
 function findSampleUser(id: number): User | undefined {
@@ -170,6 +174,18 @@ export function resetSampleBay(): void {
   nextReviewId = 1;
   nextMatchId = 1;
   housePick = 0;
+  removedUserIds.clear();
+}
+
+export function exportSampleBayAdminSnapshot(): { removedUserIds: number[] } {
+  return { removedUserIds: [...removedUserIds] };
+}
+
+export function restoreSampleBayAdminSnapshot(snapshot: { removedUserIds?: number[] }): void {
+  removedUserIds.clear();
+  for (const id of snapshot.removedUserIds ?? []) {
+    if (Number.isFinite(id) && id > 0) removedUserIds.add(id);
+  }
 }
 
 export function sampleSignupOptions(): { requireInviteCode: boolean } {
@@ -215,6 +231,37 @@ export function samplePatchAdminUser(
   replaceSampleUser(next);
   adminPatches.set(id, { ...adminPatches.get(id), ...body, displayName: next.displayName });
   return { user: asAdminUser(next) };
+}
+
+export function sampleDeleteAdminUser(id: number): { ok: true; removedUserId: number } {
+  const admin = requireAdmin();
+  if (admin.id === id) throw new Error("You cannot remove your own account.");
+  const current = findSampleUser(id);
+  if (!current) throw new Error("Account not found.");
+  if (admin.role === "admin") {
+    if (current.role === "super_admin") throw new Error("Brad cannot remove Napwood’s account.");
+    if (current.role === "admin") throw new Error("Brad cannot remove other admin accounts.");
+  }
+  removeSampleMemberById(id);
+  removedUserIds.add(id);
+  adminPatches.delete(id);
+  balances.delete(id);
+  for (const listing of buildSampleListings()) {
+    if (listing.ownerUserId === id) {
+      patchSampleListing(listing.id, {
+        ownerUserId: null,
+        ownerLabel: listing.garageName,
+        status: "available",
+      });
+    }
+  }
+  for (const invite of invites) {
+    if (invite.createdByUserId === id) {
+      invite.createdByUserId = admin.id;
+      invite.createdByDisplayName = admin.displayName;
+    }
+  }
+  return { ok: true, removedUserId: id };
 }
 
 export function sampleAdjustAdminCoins(

@@ -12,6 +12,7 @@ vi.mock("../../api", () => ({
   fetchAdminUsers: vi.fn(),
   patchAdminUser: vi.fn(),
   adjustAdminCoins: vi.fn(),
+  deleteAdminUser: vi.fn(),
 }));
 
 import * as api from "../../api";
@@ -76,6 +77,8 @@ describe("AdminUsersPage accounts search", () => {
       balance: 450,
       ledger: [],
     });
+    vi.mocked(api.deleteAdminUser).mockResolvedValue({ ok: true, removedUserId: 10 });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
   });
 
   it("searches by name/email and filters with type chips", async () => {
@@ -213,6 +216,31 @@ describe("AdminUsersPage accounts search", () => {
     expect(
       screen.getByRole("searchbox", { name: /Search accounts by display name or email/i }),
     ).toBeInTheDocument();
+  });
+
+  it("lets an admin remove a member account from the directory", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.fetchAdminUsers)
+      .mockResolvedValueOnce({ users: [sam, brad, frozen] })
+      .mockResolvedValueOnce({ users: [brad, frozen] });
+    render(
+      <MemoryRouter initialEntries={["/admin/users"]}>
+        <AuthProvider>
+          <AdminUsersPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Sam Bay")).toBeInTheDocument();
+    const samRow = screen.getByText("Sam Bay").closest("li");
+    expect(samRow).not.toBeNull();
+    await user.click(within(samRow as HTMLElement).getByRole("button", { name: "Remove account Sam Bay" }));
+    await waitFor(() => {
+      expect(api.deleteAdminUser).toHaveBeenCalledWith(10);
+    });
+    expect(await screen.findByText("Sam Bay was removed from the system.")).toBeInTheDocument();
+    expect(screen.queryByText("Sam Bay")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove account Brad" })).toBeDisabled();
   });
 
   it("shows No matches and Clear filters when Find yields none", async () => {

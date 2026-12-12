@@ -114,6 +114,16 @@ export function listSampleMembers(): User[] {
   return [...sampleMembers.values()].map((user) => ({ ...user }));
 }
 
+export function removeSampleMemberById(id: number): User | null {
+  for (const [email, member] of sampleMembers) {
+    if (member.id !== id) continue;
+    sampleMembers.delete(email);
+    if (activeSampleUser?.id === id) activeSampleUser = null;
+    return { ...member };
+  }
+  return null;
+}
+
 export function updateSampleProfile(input: {
   displayName: string;
   bio?: string;

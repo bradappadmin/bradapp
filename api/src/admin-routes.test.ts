@@ -210,6 +210,36 @@ describe.runIf(hasDb)("admin routes", () => {
     await getPool().query("DELETE FROM users WHERE email IN (?, ?)", [parentEmail, bradEmail]);
   });
 
+  it("lets an admin remove a member account from the system", async () => {
+    const removeEmail = `admin-remove-${Date.now()}@example.com`;
+    const signup = await request(app).post("/auth/signup").send({
+      email: removeEmail,
+      password: "MemberPass-123!",
+      displayName: "Remove Me",
+    });
+    expect(signup.status).toBe(201);
+    const removeId = signup.body.user.id as number;
+
+    const blocked = await member.delete(`/admin/users/${removeId}`);
+    expect(blocked.status).toBe(403);
+
+    const self = await admin.delete(`/admin/users/${(await admin.get("/auth/me")).body.user.id}`);
+    expect(self.status).toBe(403);
+
+    const removed = await admin.delete(`/admin/users/${removeId}`);
+    expect(removed.status).toBe(200);
+    expect(removed.body.ok).toBe(true);
+
+    const list = await admin.get("/admin/users");
+    expect(list.body.users.some((u: { email: string }) => u.email === removeEmail)).toBe(false);
+
+    const gone = await request(app).post("/auth/signin").send({
+      email: removeEmail,
+      password: "MemberPass-123!",
+    });
+    expect(gone.status).toBe(401);
+  });
+
   it("lets admins create, list, and revoke family invite codes", async () => {
     expect(
       (

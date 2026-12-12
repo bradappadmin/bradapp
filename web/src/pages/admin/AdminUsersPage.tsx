@@ -139,6 +139,28 @@ function AdminUsersInner() {
     }
   }
 
+  async function removeAccount(row: AdminUser) {
+    if (row.id === user?.id) {
+      setError("You cannot remove your own account.");
+      return;
+    }
+    const confirmed = window.confirm(
+      `Remove ${row.displayName} from BradApp? This takes the account out of the system and cannot be undone.`,
+    );
+    if (!confirmed) return;
+    setBusyId(row.id);
+    setError(null);
+    try {
+      await api.deleteAdminUser(row.id);
+      setMessage(`${row.displayName} was removed from the system.`);
+      await reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not remove that account");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function adjustCoins(id: number) {
     const delta = Number(coinDelta[id]);
     if (!Number.isFinite(delta) || delta === 0) {
@@ -167,7 +189,8 @@ function AdminUsersInner() {
       description={
         <>
           Correct friend and family accounts. Freeze blocks sign-in until unfrozen — Napwood can
-          freeze Brad; Brad cannot freeze Napwood. Coin changes write an <code>admin_adjust</code>{" "}
+          freeze Brad; Brad cannot freeze Napwood. Remove account takes a member out of the system.
+          Coin changes write an <code>admin_adjust</code>{" "}
           ledger row. See the full trail on{" "}
           <Link to="/admin/coin-history" className="text-lime no-underline hover:underline">
             Coin adjustments
@@ -385,6 +408,20 @@ function AdminUsersInner() {
                         {row.accountStatus === "frozen" ? "Unfreeze" : "Reopen"}
                       </button>
                     )}
+                    <button
+                      type="button"
+                      disabled={busyId === row.id || row.id === user?.id}
+                      onClick={() => void removeAccount(row)}
+                      className="rounded-md border border-rose/50 bg-rose/10 px-3 py-2 text-sm text-rose transition hover:bg-rose/20"
+                      aria-label={`Remove account ${row.displayName}`}
+                      title={
+                        user?.role === "admin" && row.role !== "member"
+                          ? "Brad can only remove members"
+                          : "Remove this account from the system"
+                      }
+                    >
+                      Remove account
+                    </button>
                   </div>
                 </div>
               </div>
