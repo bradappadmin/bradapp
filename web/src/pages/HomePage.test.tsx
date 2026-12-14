@@ -521,6 +521,50 @@ describe("HomePage", () => {
     expect(
       [...bayDash.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/signup"),
     ).toBe(true);
+    const landing = screen.getByRole("region", { name: "Garage landing" });
+    expect(landing).toHaveTextContent("BradApp");
+    expect(landing.querySelector(".garage-pit-car")).toBeTruthy();
+    expect(
+      screen.getAllByRole("link", { name: "Sign up" }).some((a) => a.getAttribute("href") === "/signup"),
+    ).toBe(true);
+  });
+
+  it("shows the garage landing and pit board when signed in", async () => {
+    vi.mocked(api.fetchMe).mockResolvedValue({
+      user: {
+        id: 4,
+        email: "member@example.com",
+        displayName: "Member",
+        bio: null,
+        role: "member",
+        coinBalance: 125,
+      },
+      dailyLogin: {
+        amount: 25,
+        claimDate: "2026-12-14",
+        claimedToday: true,
+        claimedJustNow: false,
+        balance: 125,
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <ToastProvider>
+            <HomePage />
+          </ToastProvider>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    const landing = await screen.findByRole("region", { name: "Garage landing" });
+    expect(screen.getByRole("heading", { name: "Welcome back, Member" })).toBeInTheDocument();
+    expect(landing).toHaveTextContent("125 BC");
+    expect(
+      screen.getAllByRole("link", { name: "My cars" }).some((a) => a.getAttribute("href") === "/garage"),
+    ).toBe(true);
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
 
   it("toasts when the daily login bonus was just claimed on load", async () => {

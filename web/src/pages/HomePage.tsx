@@ -7,7 +7,7 @@ import { formatCoins } from "../cars";
 import { ActivityFeed } from "../components/ActivityFeed";
 import { FeaturedReview } from "../components/FeaturedReview";
 import { FirstVisitTips } from "../components/FirstVisitTips";
-import { HomeBayAtmosphere } from "../components/HomeBayAtmosphere";
+import { GarageLanding } from "../components/GarageLanding";
 import { HomeBayDashboard } from "../components/HomeBayDashboard";
 import { LatestReviews } from "../components/LatestReviews";
 import { LoginStreakBanner } from "../components/LoginStreakBanner";
@@ -106,50 +106,42 @@ export function HomePage() {
     return (
       <div className="min-h-screen">
         <SiteHeader />
-        <main className="relative mx-auto flex max-w-6xl flex-col px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14">
-          <HomeBayAtmosphere />
-          <div className="bay-rise relative z-10 max-w-2xl">
-            <p className="text-xs uppercase tracking-[0.28em] text-steel">Midnight garage</p>
-            <p className="mt-4 font-display text-5xl font-bold tracking-tight text-white sm:text-7xl">
-              BradApp
-            </p>
-            <span className="bay-brand-line mt-5 block h-1 w-32 rounded-full sm:w-40" />
-            <p className="mt-8 max-w-xl text-lg leading-relaxed text-steel sm:text-xl">
-              Search real cars, play for Brad Coins, and watch bay reviews with the people who ride
-              with Brad.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link
-                to="/cars"
-                className="bay-cta rounded-md bg-rose px-5 py-3 font-display text-sm font-semibold text-white no-underline transition hover:brightness-110"
-              >
-                Cars
-              </Link>
-              <Link
-                to="/how-to"
-                className="rounded-md border border-lime/40 px-5 py-3 font-display text-sm font-semibold text-lime no-underline transition hover:bg-lime/10"
-              >
-                How to
-              </Link>
-              <Link
-                to="/signin"
-                className="rounded-md border border-white/15 px-5 py-3 font-display text-sm font-semibold text-mist no-underline transition hover:border-lime/40 hover:text-lime"
-              >
-                Sign in
-              </Link>
-            </div>
-            <nav
-              className="mt-6 flex flex-wrap gap-x-5 gap-y-2"
-              aria-label="Explore BradApp"
+        <main className="relative mx-auto flex max-w-6xl flex-col px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8">
+          <GarageLanding
+            kicker="Open pit · anyone can look in"
+            title="BradApp"
+            lead="Step into the garage. Search real cars, play for Brad Coins, and watch bay reviews with the people who ride with Brad."
+          >
+            <Link
+              to="/cars"
+              className="bay-cta rounded-md bg-rose px-5 py-3 font-display text-sm font-semibold text-white no-underline transition hover:brightness-110"
             >
+              Cars
+            </Link>
+            <Link
+              to="/how-to"
+              className="rounded-md border border-lime/40 px-5 py-3 font-display text-sm font-semibold text-lime no-underline transition hover:bg-lime/10"
+            >
+              How to
+            </Link>
+            <Link
+              to="/signin"
+              className="rounded-md border border-white/15 px-5 py-3 font-display text-sm font-semibold text-mist no-underline transition hover:border-lime/40 hover:text-lime"
+            >
+              Sign in
+            </Link>
+            <nav className="flex w-full flex-wrap gap-x-5 gap-y-2" aria-label="Explore BradApp">
               <Link to="/play" className={secondaryLinkClass}>
                 Play
               </Link>
               <Link to="/reviews" className={secondaryLinkClass}>
                 Reviews
               </Link>
+              <Link to="/signup" className={secondaryLinkClass}>
+                Sign up
+              </Link>
             </nav>
-          </div>
+          </GarageLanding>
 
           <div className="relative z-10">
             {bayStats ? <HomeBayDashboard stats={bayStats} signedIn={false} /> : null}
@@ -167,37 +159,19 @@ export function HomePage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="relative mx-auto flex max-w-6xl flex-col px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14">
-        <HomeBayAtmosphere />
-        <div className="bay-rise relative z-10">
-          <p className="text-xs uppercase tracking-[0.28em] text-steel">Midnight garage</p>
-          <p className="mt-4 font-display text-5xl font-bold tracking-tight text-white sm:text-6xl">
-            BradApp
-          </p>
-          <span className="bay-brand-line mt-5 block h-1 w-28 rounded-full sm:w-36" />
-
-          <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <h1 className="font-display text-2xl font-semibold text-mist sm:text-3xl">
-                Welcome back, {user.displayName}
-              </h1>
-              <p className="mt-2 text-sm text-steel">
-                {user.email} · {roleLabel(user.role)}
-              </p>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-steel">
-                Browse the catalogue, manage your cars, play Top Trumps, and open bay reviews. New
-                here?{" "}
-                <Link to="/how-to" className="text-lime no-underline hover:underline">
-                  Read the how-to
-                </Link>
-                .
-              </p>
-            </div>
-
-            <div className="shrink-0 rounded-md border border-white/10 bg-bay-panel/60 px-4 py-3 backdrop-blur-sm">
+      <main className="relative mx-auto flex max-w-6xl flex-col px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8">
+        <GarageLanding
+          kicker="Your pit bay"
+          title={`Welcome back, ${user.displayName}`}
+          lead="Browse the catalogue, manage your cars, play, and open bay reviews from your garage."
+          board={
+            <div className="garage-pit-board">
               <p className="text-xs uppercase tracking-wide text-steel">Wallet</p>
               <p className="mt-1 font-display text-2xl font-semibold text-lime">
                 {formatCoins(user.coinBalance)}
+              </p>
+              <p className="mt-1 text-sm text-steel">
+                {user.email} · {roleLabel(user.role)}
               </p>
               {dailyLogin ? (
                 <div className="mt-2 text-xs text-steel">
@@ -237,37 +211,34 @@ export function HomePage() {
                 </div>
               ) : null}
             </div>
-          </div>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link
-              to="/cars"
-              className="bay-cta rounded-md bg-rose px-5 py-3 font-display text-sm font-semibold text-white no-underline transition hover:brightness-110"
-            >
-              Cars
-            </Link>
-            <Link
-              to="/play"
-              className="rounded-md border border-lime/40 px-5 py-3 font-display text-sm font-semibold text-lime no-underline transition hover:bg-lime/10"
-            >
-              Play
-            </Link>
-            <Link
-              to="/garage"
-              className="rounded-md border border-white/15 px-5 py-3 font-display text-sm font-semibold text-mist no-underline transition hover:border-lime/40 hover:text-lime"
-            >
-              My cars
-            </Link>
-            <Link
-              to="/reviews"
-              className="rounded-md border border-white/15 px-5 py-3 font-display text-sm font-semibold text-mist no-underline transition hover:border-lime/40 hover:text-lime"
-            >
-              Reviews
-            </Link>
-          </div>
-
+          }
+        >
+          <Link
+            to="/cars"
+            className="bay-cta rounded-md bg-rose px-5 py-3 font-display text-sm font-semibold text-white no-underline transition hover:brightness-110"
+          >
+            Cars
+          </Link>
+          <Link
+            to="/play"
+            className="rounded-md border border-lime/40 px-5 py-3 font-display text-sm font-semibold text-lime no-underline transition hover:bg-lime/10"
+          >
+            Play
+          </Link>
+          <Link
+            to="/garage"
+            className="rounded-md border border-white/15 px-5 py-3 font-display text-sm font-semibold text-mist no-underline transition hover:border-lime/40 hover:text-lime"
+          >
+            My cars
+          </Link>
+          <Link
+            to="/reviews"
+            className="rounded-md border border-white/15 px-5 py-3 font-display text-sm font-semibold text-mist no-underline transition hover:border-lime/40 hover:text-lime"
+          >
+            Reviews
+          </Link>
           <nav
-            className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-5"
+            className="flex w-full flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-4"
             aria-label="More in the bay"
           >
             <Link to="/how-to" className={secondaryLinkClass}>
@@ -304,7 +275,7 @@ export function HomePage() {
               Sign out
             </button>
           </nav>
-        </div>
+        </GarageLanding>
 
         <div className="relative z-10">
           {bayStats ? <HomeBayDashboard stats={bayStats} signedIn /> : null}
