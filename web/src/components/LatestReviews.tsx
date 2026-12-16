@@ -41,7 +41,7 @@ export function LatestReviews() {
 
   return (
     <section
-      className="bay-rise-delay mt-10 border-t border-white/10 pt-8"
+      className="bay-section bay-rise-delay mt-10 rounded-md border p-4 sm:p-5"
       aria-label="Latest bay reviews"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">

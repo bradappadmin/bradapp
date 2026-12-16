@@ -29,17 +29,18 @@
     color: var(--color-mist);
     font-family: var(--font-body);
     background-color: var(--color-bay-deep);
-    /* Midnight Garage — photographic workshop bay (Wikimedia Fotografía_de_taller) under wash. */
+    /* Midnight Garage — rotating photographic bay under a darker wash for readable text. */
     background-image:
-      radial-gradient(ellipse 85% 55% at 50% -8%, rgba(244, 63, 94, 0.14), transparent 58%),
-      radial-gradient(ellipse 70% 45% at 92% 8%, rgba(163, 230, 53, 0.07), transparent 52%),
-      radial-gradient(ellipse 100% 45% at 50% 100%, rgba(18, 40, 72, 0.42), transparent 72%),
-      linear-gradient(180deg, rgba(7, 11, 20, 0.62) 0%, rgba(7, 11, 20, 0.74) 48%, rgba(7, 11, 20, 0.88) 100%),
-      url("/images/garage-bay.jpg");
+      radial-gradient(ellipse 85% 55% at 50% -8%, rgba(244, 63, 94, 0.12), transparent 58%),
+      radial-gradient(ellipse 70% 45% at 92% 8%, rgba(163, 230, 53, 0.06), transparent 52%),
+      radial-gradient(ellipse 100% 45% at 50% 100%, rgba(18, 40, 72, 0.5), transparent 72%),
+      linear-gradient(180deg, rgba(7, 11, 20, 0.78) 0%, rgba(7, 11, 20, 0.84) 48%, rgba(7, 11, 20, 0.92) 100%),
+      var(--bay-photo-url, url("/images/garage-bay.jpg"));
     background-size: auto, auto, auto, auto, cover;
     background-position: center, center, center, center, center;
     background-repeat: no-repeat;
     background-attachment: fixed;
+    transition: background-image 0.8s ease;
   }
 
   h1,
@@ -174,15 +175,15 @@
   position: relative;
   overflow: hidden;
   margin-top: 0.25rem;
-  border: 1px solid rgba(199, 210, 229, 0.12);
+  border: 1px solid rgba(199, 210, 229, 0.14);
   border-radius: 1rem;
-  /* Semi-transparent bay panel so the photographic garage backdrop reads through. */
+  /* Opaque enough for copy to stay readable over busy bay photos. */
   background:
-    radial-gradient(ellipse 65% 55% at 82% 30%, rgba(244, 63, 94, 0.14), transparent 60%),
-    radial-gradient(ellipse 45% 40% at 10% 8%, rgba(163, 230, 53, 0.1), transparent 55%),
-    linear-gradient(165deg, rgba(20, 28, 46, 0.88) 0%, rgba(11, 18, 32, 0.9) 52%, rgba(7, 11, 20, 0.94) 100%);
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
+    radial-gradient(ellipse 65% 55% at 82% 30%, rgba(244, 63, 94, 0.12), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 8%, rgba(163, 230, 53, 0.08), transparent 55%),
+    linear-gradient(165deg, rgba(14, 22, 38, 0.96) 0%, rgba(9, 15, 28, 0.97) 52%, rgba(7, 11, 20, 0.98) 100%);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
 }
 
 .garage-landing-wash {
@@ -377,10 +378,10 @@
 
 /* Shared app chrome — Midnight Garage bar (rose + lime, no purple) */
 .nav-shell {
-  border-bottom-color: rgba(199, 210, 229, 0.08);
+  border-bottom-color: rgba(199, 210, 229, 0.1);
   background:
-    linear-gradient(180deg, rgba(18, 26, 43, 0.92) 0%, rgba(7, 11, 20, 0.88) 100%);
-  backdrop-filter: blur(12px);
+    linear-gradient(180deg, rgba(14, 22, 38, 0.97) 0%, rgba(7, 11, 20, 0.96) 100%);
+  backdrop-filter: blur(14px);
 }
 
 .nav-shell-glow {
@@ -439,8 +440,9 @@
 }
 
 .admin-panel {
-  border-color: rgba(199, 210, 229, 0.1);
-  background: rgba(18, 26, 43, 0.45);
+  border-color: rgba(199, 210, 229, 0.12);
+  background: rgba(11, 18, 32, 0.94);
+  backdrop-filter: blur(10px);
 }
 
 .admin-row {
@@ -491,8 +493,17 @@
 }
 
 .play-panel {
-  border-color: rgba(199, 210, 229, 0.1);
-  background: rgba(18, 26, 43, 0.42);
+  border-color: rgba(199, 210, 229, 0.14);
+  background: rgba(9, 14, 26, 0.97);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.bay-section {
+  border-color: rgba(199, 210, 229, 0.12);
+  background: rgba(9, 14, 26, 0.96);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
 }
 
 .play-mode-active-house {

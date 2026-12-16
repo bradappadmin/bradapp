@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth-context";
+import { GarageBayBackground } from "./components/GarageBayBackground";
 import { AccountPage } from "./pages/AccountPage";
 import { CarsPage } from "./pages/CarsPage";
 import { ComparePage } from "./pages/ComparePage";
@@ -33,6 +34,7 @@ export function App() {
   return (
     <AuthProvider>
       <ToastProvider>
+        <GarageBayBackground />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/how-to" element={<HowToPage />} />

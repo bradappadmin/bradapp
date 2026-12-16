@@ -49,7 +49,7 @@ export function RecentlyViewedCars() {
 
   return (
     <section
-      className="bay-rise-delay mt-12 border-t border-white/10 pt-8"
+      className="bay-section bay-rise-delay mt-12 rounded-md border p-4 sm:p-5"
       aria-label="Recently viewed cars"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">

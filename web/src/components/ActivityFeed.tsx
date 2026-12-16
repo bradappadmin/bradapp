@@ -141,7 +141,7 @@ export function ActivityFeed() {
 
   return (
     <section
-      className="bay-rise-delay mt-12 border-t border-white/10 pt-10"
+      className="bay-section bay-rise-delay mt-12 rounded-md border p-4 sm:p-5"
       aria-label="Family activity"
     >
       <h2 className="font-display text-xl font-semibold text-mist sm:text-2xl">Family activity</h2>
