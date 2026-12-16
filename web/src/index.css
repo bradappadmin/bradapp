@@ -29,17 +29,20 @@
     color: var(--color-mist);
     font-family: var(--font-body);
     background-color: var(--color-bay-deep);
+    /* Modern clean Midnight Garage — polished bay wash, soft floor rails (Brad Drive feel). */
     background-image:
-      radial-gradient(ellipse 120% 80% at 50% -10%, rgba(244, 63, 94, 0.18), transparent 55%),
-      radial-gradient(ellipse 90% 60% at 100% 100%, rgba(163, 230, 53, 0.08), transparent 50%),
-      linear-gradient(180deg, #0b1220 0%, #070b14 100%),
+      radial-gradient(ellipse 85% 55% at 50% -8%, rgba(244, 63, 94, 0.14), transparent 58%),
+      radial-gradient(ellipse 70% 45% at 92% 8%, rgba(163, 230, 53, 0.07), transparent 52%),
+      radial-gradient(ellipse 100% 40% at 50% 100%, rgba(18, 40, 72, 0.45), transparent 70%),
+      linear-gradient(180deg, rgba(11, 18, 32, 0.88) 0%, rgba(7, 11, 20, 0.94) 55%, #070b14 100%),
       repeating-linear-gradient(
         90deg,
-        rgba(255, 255, 255, 0.015) 0,
-        rgba(255, 255, 255, 0.015) 1px,
+        rgba(199, 210, 229, 0.028) 0,
+        rgba(199, 210, 229, 0.028) 1px,
         transparent 1px,
-        transparent 48px
-      );
+        transparent 72px
+      ),
+      linear-gradient(180deg, #121a2b 0%, #0b1220 40%, #070b14 100%);
     background-attachment: fixed;
   }
 
@@ -170,58 +173,61 @@
   );
 }
 
-/* Formula-garage landing: pit lights, bay, and a drawn car. */
+/* Modern clean Midnight Garage landing — lit bay + real car photo. */
 .garage-landing {
   position: relative;
   overflow: hidden;
   margin-top: 0.25rem;
-  border: 1px solid rgba(199, 210, 229, 0.14);
+  border: 1px solid rgba(199, 210, 229, 0.12);
   border-radius: 1rem;
   background:
-    radial-gradient(ellipse 70% 50% at 78% 18%, rgba(244, 63, 94, 0.2), transparent 58%),
-    radial-gradient(ellipse 50% 40% at 12% 0%, rgba(163, 230, 53, 0.1), transparent 55%),
-    linear-gradient(180deg, #10192c 0%, #0b1220 48%, #070b14 100%);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    radial-gradient(ellipse 65% 55% at 82% 30%, rgba(244, 63, 94, 0.12), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 8%, rgba(163, 230, 53, 0.08), transparent 55%),
+    linear-gradient(165deg, #141c2e 0%, #0b1220 52%, #070b14 100%);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.4);
+}
+
+.garage-landing-wash {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 18%),
+    radial-gradient(ellipse 80% 35% at 50% 100%, rgba(18, 40, 72, 0.5), transparent 70%);
 }
 
 .garage-landing-ceiling {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.7rem;
-  padding: 0.7rem 1rem 0;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.55rem;
+  padding: 0.85rem 1.1rem 0;
 }
 
 .garage-landing-ceiling span {
-  height: 0.38rem;
+  height: 0.28rem;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), #f8fafc, rgba(255, 255, 255, 0.15));
-  box-shadow: 0 0 18px rgba(248, 250, 252, 0.55);
-  animation: garage-light 4.8s ease-in-out infinite;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), #f8fafc, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 0 22px rgba(248, 250, 252, 0.45);
+  animation: garage-light 5.2s ease-in-out infinite;
 }
 
 .garage-landing-ceiling span:nth-child(2),
 .garage-landing-ceiling span:nth-child(4) {
-  animation-delay: 0.8s;
+  animation-delay: 0.7s;
 }
 
-.garage-landing-stripes {
-  position: absolute;
-  inset: 2.2rem 0 auto;
-  height: 0.45rem;
-  background: repeating-linear-gradient(
-    90deg,
-    #f43f5e 0 18px,
-    #0b1220 18px 22px,
-    #a3e635 22px 40px,
-    #0b1220 40px 44px
-  );
-  opacity: 0.85;
+.garage-landing-ceiling span:nth-child(3) {
+  animation-delay: 1.2s;
 }
 
 .garage-landing-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 1.25rem;
-  padding: 1.6rem 1rem 1.1rem;
+  padding: 1.5rem 1rem 1.25rem;
 }
 
 .garage-landing-kicker {
@@ -259,63 +265,69 @@
 
 .garage-landing-bay {
   position: relative;
-  min-height: 12.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0.8rem;
+  min-height: 13rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 28%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(199, 210, 229, 0.05) 0 1px,
-      transparent 1px 42px
-    ),
-    linear-gradient(180deg, #152238 0%, #0b1220 100%);
+    radial-gradient(ellipse 70% 50% at 50% 15%, rgba(255, 255, 255, 0.07), transparent 55%),
+    linear-gradient(180deg, #1a2438 0%, #101828 42%, #0a101c 100%);
 }
 
 .garage-bay-plate {
   position: absolute;
-  top: 0.7rem;
-  left: 0.8rem;
-  z-index: 1;
+  top: 0.75rem;
+  left: 0.85rem;
+  z-index: 2;
   margin: 0;
-  border: 1px solid rgba(163, 230, 53, 0.45);
+  border: 1px solid rgba(163, 230, 53, 0.4);
   border-radius: 0.3rem;
-  padding: 0.15rem 0.45rem;
+  padding: 0.15rem 0.5rem;
   font-family: var(--font-display);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
   color: var(--color-lime);
+  background: rgba(7, 11, 20, 0.45);
 }
 
-.garage-pit-car {
+.garage-landing-car {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 12rem;
+  padding: 2rem 0.75rem 0.25rem;
+}
+
+.garage-landing-hero-photo {
   display: block;
   width: min(100%, 34rem);
-  margin: 1.4rem auto 0;
-  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.35));
+  max-height: 12.5rem;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 20px 32px rgba(0, 0, 0, 0.5));
+}
+
+.garage-landing-hero-fallback {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--color-mist);
 }
 
 .garage-landing-floor {
-  height: 2.4rem;
-  margin-top: -0.6rem;
+  position: relative;
+  z-index: 0;
+  height: 2.6rem;
   background:
-    linear-gradient(180deg, transparent, rgba(7, 11, 20, 0.55)),
+    linear-gradient(180deg, transparent 0%, rgba(7, 11, 20, 0.35) 35%, rgba(7, 11, 20, 0.75) 100%),
     repeating-linear-gradient(
       90deg,
-      rgba(248, 250, 252, 0.08) 0 22px,
-      rgba(15, 23, 42, 0.2) 22px 44px
-    );
-}
-
-.garage-chequer {
-  height: 0.7rem;
-  background-image:
-    linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
-    linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
-    linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
-  background-size: 14px 14px;
-  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
-  background-color: #111827;
+      rgba(199, 210, 229, 0.06) 0 1px,
+      transparent 1px 56px
+    ),
+    linear-gradient(180deg, #152033, #0c121e);
 }
 
 .garage-pit-board {
@@ -330,7 +342,7 @@
 @keyframes garage-light {
   0%,
   100% {
-    opacity: 0.72;
+    opacity: 0.65;
   }
   50% {
     opacity: 1;
@@ -339,14 +351,23 @@
 
 @media (min-width: 900px) {
   .garage-landing-grid {
-    grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr);
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 1.05fr);
     align-items: center;
-    gap: 1.5rem;
-    padding: 2.1rem 1.6rem 1.4rem;
+    gap: 1.75rem;
+    padding: 1.85rem 1.6rem 1.5rem;
   }
 
   .garage-landing-bay {
-    min-height: 18rem;
+    min-height: 19rem;
+  }
+
+  .garage-landing-car {
+    min-height: 15.5rem;
+    padding-top: 2.4rem;
+  }
+
+  .garage-landing-hero-photo {
+    max-height: 15.5rem;
   }
 }
 

@@ -523,13 +523,17 @@ describe("HomePage", () => {
     ).toBe(true);
     const landing = screen.getByRole("region", { name: "Garage landing" });
     expect(landing).toHaveTextContent("BradApp");
-    expect(landing.querySelector(".garage-pit-car")).toBeTruthy();
+    expect(landing).toHaveTextContent("Midnight Garage");
+    expect(landing.querySelector(".garage-landing-car")).toBeTruthy();
+    const heroPhoto = landing.querySelector(".garage-landing-hero-photo");
+    expect(heroPhoto).toBeTruthy();
+    expect(heroPhoto?.getAttribute("src") ?? "").toMatch(/wikimedia\.org|wikipedia\.org/);
     expect(
       screen.getAllByRole("link", { name: "Sign up" }).some((a) => a.getAttribute("href") === "/signup"),
     ).toBe(true);
   });
 
-  it("shows the garage landing and pit board when signed in", async () => {
+  it("shows the garage landing and wallet board when signed in", async () => {
     vi.mocked(api.fetchMe).mockResolvedValue({
       user: {
         id: 4,

@@ -108,9 +108,9 @@ export function HomePage() {
         <SiteHeader />
         <main className="relative mx-auto flex max-w-6xl flex-col px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8">
           <GarageLanding
-            kicker="Open pit · anyone can look in"
+            kicker="Midnight Garage · open bay"
             title="BradApp"
-            lead="Step into the garage. Search real cars, play for Brad Coins, and watch bay reviews with the people who ride with Brad."
+            lead="Step into a clean modern garage. Search real cars with real photos, play for Brad Coins, and watch bay reviews with the people who ride with Brad."
           >
             <Link
               to="/cars"
@@ -161,7 +161,7 @@ export function HomePage() {
       <SiteHeader />
       <main className="relative mx-auto flex max-w-6xl flex-col px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8">
         <GarageLanding
-          kicker="Your pit bay"
+          kicker="Your garage bay"
           title={`Welcome back, ${user.displayName}`}
           lead="Browse the catalogue, manage your cars, play, and open bay reviews from your garage."
           board={
