@@ -1,10 +1,10 @@
-/** Shared primary navigation — same product order on desktop and mobile. */
+/** Shared primary navigation — grouped for dropdowns and the mobile menu. */
 
 export type NavAuth = "any" | "required" | "guest" | "admin";
 
-export type NavGroup = "explore" | "garage" | "play" | "account" | "auth";
+export type NavGroup = "browse" | "collection" | "play" | "community" | "account" | "auth";
 
-export type NavBadge = "trades" | "favourites";
+export type NavBadge = "trades" | "favourites" | "compare";
 
 export type NavItem = {
   to: string;
@@ -15,29 +15,30 @@ export type NavItem = {
 };
 
 export const NAV_GROUP_LABELS: Record<Exclude<NavGroup, "auth">, string> = {
-  explore: "Explore",
-  garage: "Garage",
+  browse: "Browse",
+  collection: "Collection",
   play: "Play",
+  community: "Community",
   account: "Account",
 };
 
 /**
- * Product order: discover → own → play → account.
- * Desktop and mobile both render this list (filtered by auth).
+ * Product order: browse → collection → play → community → account.
+ * Desktop uses these groups as dropdowns; mobile shows the same groups.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: "/cars", label: "Cars", group: "explore", auth: "any" },
-  { to: "/reviews", label: "Reviews", group: "explore", auth: "any" },
-  { to: "/members", label: "Members", group: "explore", auth: "any" },
-  { to: "/leaderboard", label: "Leaderboard", group: "explore", auth: "required" },
-  { to: "/garage", label: "My cars", group: "garage", auth: "required" },
-  { to: "/favourites", label: "Favourites", group: "garage", auth: "required", badge: "favourites" },
-  { to: "/compare", label: "Compare", group: "garage", auth: "any" },
+  { to: "/cars", label: "Cars", group: "browse", auth: "any" },
+  { to: "/reviews", label: "Reviews", group: "browse", auth: "any" },
+  { to: "/compare", label: "Compare", group: "browse", auth: "any", badge: "compare" },
+  { to: "/garage", label: "My cars", group: "collection", auth: "required" },
+  { to: "/favourites", label: "Favourites", group: "collection", auth: "required", badge: "favourites" },
+  { to: "/ledger", label: "Ledger", group: "collection", auth: "required" },
   { to: "/play", label: "Play", group: "play", auth: "any" },
   { to: "/trades", label: "Trades", group: "play", auth: "required", badge: "trades" },
-  { to: "/ledger", label: "Ledger", group: "account", auth: "required" },
-  { to: "/how-to", label: "How to", group: "account", auth: "any" },
+  { to: "/members", label: "Members", group: "community", auth: "any" },
+  { to: "/leaderboard", label: "Leaderboard", group: "community", auth: "required" },
   { to: "/account", label: "Account", group: "account", auth: "required" },
+  { to: "/how-to", label: "How to", group: "account", auth: "any" },
   { to: "/admin", label: "Admin", group: "account", auth: "admin" },
   { to: "/signin", label: "Sign in", group: "auth", auth: "guest" },
   { to: "/signup", label: "Sign up", group: "auth", auth: "guest" },
@@ -66,7 +67,7 @@ export function visibleNavItems(opts: {
 }
 
 export function navItemsByGroup(items: NavItem[]): { group: NavGroup; items: NavItem[] }[] {
-  const order: NavGroup[] = ["explore", "garage", "play", "account", "auth"];
+  const order: NavGroup[] = ["browse", "collection", "play", "community", "account", "auth"];
   return order
     .map((group) => ({ group, items: items.filter((item) => item.group === group) }))
     .filter((section) => section.items.length > 0);

@@ -301,8 +301,8 @@ export function TradesPage() {
             </h1>
             <span className="bay-brand-line mt-4 block h-1 w-28 rounded-full sm:w-36" />
             <p className="mt-5 text-sm leading-relaxed text-steel sm:text-base">
-              Offer one of your cars for one of theirs. They accept or decline. Ownership swaps — no
-              Brad Coins change hands.
+              Swap cars with another member. Incoming offers wait here — accept or decline. No Brad
+              Coins change hands.
             </p>
             <div className="mt-4 flex flex-wrap gap-2" aria-label="Trade bay notes">
               <span className="rounded-md border border-lime/30 bg-lime/10 px-3 py-1.5 font-display text-xs font-semibold text-lime">

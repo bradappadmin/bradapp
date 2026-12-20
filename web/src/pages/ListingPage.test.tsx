@@ -134,7 +134,7 @@ describe("ListingPage Midnight Garage UI", () => {
     expect(trade).toHaveAttribute("href", "/trades?with=177&theirCar=143");
     expect(screen.getByRole("button", { name: /Buy for/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Save to favourites/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Compare" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to compare" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View seller Sam Bay" })).toHaveAttribute(
       "href",
@@ -176,7 +176,7 @@ describe("ListingPage Midnight Garage UI", () => {
 
     expect(await screen.findByRole("heading", { name: /Bugatti Chiron Sport/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /View seller/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Compare" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to compare" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
   });
 
@@ -217,7 +217,7 @@ describe("ListingPage Midnight Garage UI", () => {
 
     expect(await screen.findByRole("heading", { name: /Bugatti Chiron Sport/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /View seller/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Compare" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to compare" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
   });
 
@@ -291,7 +291,7 @@ describe("ListingPage Midnight Garage UI", () => {
       "href",
       "/members/177",
     );
-    expect(screen.getByRole("button", { name: "Compare" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to compare" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Buy for/i })).toBeInTheDocument();
   });
@@ -313,11 +313,12 @@ describe("ListingPage Midnight Garage UI", () => {
       </MemoryRouter>,
     );
 
-    await user.click(await screen.findByRole("button", { name: "Compare" }));
-    expect(await screen.findByText("Compare bay")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Add to compare" }));
+    expect(await screen.findByRole("button", { name: "In compare" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Compare selection" })).toBeInTheDocument();
+    expect(screen.queryByText("Compare bay")).not.toBeInTheDocument();
     const raw = sessionStorage.getItem(COMPARE_SELECTION_KEY);
     expect(raw).toContain('"id":143');
-    // Buy / favourite / challenge-or-trade / copy stay on the listing route before navigate.
   });
 
   it("opens side-by-side when a second compare pick is already queued", async () => {
@@ -350,7 +351,7 @@ describe("ListingPage Midnight Garage UI", () => {
       </MemoryRouter>,
     );
 
-    await user.click(await screen.findByRole("button", { name: "Compare" }));
+    await user.click(await screen.findByRole("button", { name: "Add to compare" }));
     expect(await screen.findByTestId("compare-route")).toBeInTheDocument();
     // MemoryRouter keeps path; assert queued pair via session storage href contract.
     const picks = JSON.parse(sessionStorage.getItem(COMPARE_SELECTION_KEY) ?? "[]") as {

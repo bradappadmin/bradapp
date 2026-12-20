@@ -510,7 +510,7 @@ export function GaragePage() {
                       : "border-white/15 text-steel hover:border-lime/40 hover:text-lime"
                   }`}
                 >
-                  {selected ? "In compare" : "Compare"}
+                  {selected ? "In compare" : "Add to compare"}
                 </button>
               </div>
             </div>
@@ -533,10 +533,9 @@ export function GaragePage() {
             </h1>
             <span className="bay-brand-line mt-4 block h-1 w-28 rounded-full sm:w-36" />
             <p className="mt-5 text-sm leading-relaxed text-steel sm:text-base">
-              Your bay — list owned cars for Brad Coins, change the price, or unlist. Owned and
-              for-sale cards keep a compact Top Trumps peek under the studio photo (Power / 0–60 /
-              Top speed), same as Cars and Favourites. Pin one as the public showcase hero. Garage
-              value is the sum of each car’s list / fair price. No real money leaves this bay.
+              These are the cars you own. List one for Brad Coins, or tap Add to compare. Empty?
+              Browse cars to buy your first. Cards keep a compact Top Trumps peek under the studio
+              photo (Power / 0–60 / Top speed). Nothing here uses real money.
             </p>
             {!loading ? (
               <div className="mt-4 flex flex-wrap gap-2" aria-label="Garage bay notes">

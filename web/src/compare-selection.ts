@@ -2,6 +2,12 @@
 
 export const COMPARE_SELECTION_KEY = "bradapp:compare-selection:v1";
 export const COMPARE_SELECTION_LIMIT = 2;
+export const COMPARE_SELECTION_EVENT = "bradapp:compare-selection";
+
+function notifyCompareSelection(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(COMPARE_SELECTION_EVENT));
+}
 
 export type ComparePick = {
   id: number;
@@ -53,6 +59,7 @@ function writeCompareSelection(picks: ComparePick[], storage: Storage): CompareP
   } catch {
     // Ignore quota / private-mode failures.
   }
+  notifyCompareSelection();
   return next;
 }
 
@@ -62,6 +69,7 @@ export function clearCompareSelection(storage: Storage = sessionStorage): void {
   } catch {
     // ignore
   }
+  notifyCompareSelection();
 }
 
 /** Add or refresh a pick. Returns the updated list (max 2). Replacing when full: newest replaces the older second slot if not already present. */

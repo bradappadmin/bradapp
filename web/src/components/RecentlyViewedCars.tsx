@@ -162,7 +162,7 @@ export function RecentlyViewedCars() {
                             : "border-white/15 text-steel hover:border-lime/40 hover:text-lime"
                         }`}
                       >
-                        {selected ? "In compare" : "Compare"}
+                        {selected ? "In compare" : "Add to compare"}
                       </button>
                     </div>
                   }

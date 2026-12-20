@@ -33,6 +33,7 @@ describe("HowToPage Midnight Garage UI", () => {
 
     expect(await screen.findByRole("heading", { name: "How to" })).toBeInTheDocument();
     expect(screen.getByText(/Family walkthrough · Midnight garage/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Find your way around" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Join the family bay" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Daily login bonus" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Buy and sell cars" })).toBeInTheDocument();
@@ -275,13 +276,13 @@ describe("HowToPage Midnight Garage UI", () => {
     expect(
       screen.getByText(/Sort cars details follow Find, sort, and filter/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Compare queues that car into the compare tray/i)).toBeInTheDocument();
+    expect(screen.getByText(/Add to compare queues that car into the same tray/i)).toBeInTheDocument();
     expect(
       screen.getByText(
-        /same picks as Cars, Favourites, My cars, and home Recently viewed/i,
+        /same tray as Cars, Favourites, My cars, and home Recently viewed/i,
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText(/when two are ready you land side by side/i)).toBeInTheDocument();
+    expect(screen.getByText(/a second pick opens side by side/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Copy link puts the absolute URL/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/cue cards and playback stay/i)).toBeInTheDocument();
     expect(
@@ -1322,12 +1323,10 @@ describe("HowToPage Midnight Garage UI", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/start from a listing.?s Compare CTA \(tray picks/i),
+      screen.getByText(/tap Add to compare on a listing, Cars, Favourites, My cars, Reviews/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /Compare on Favourites \/ Cars \/ My cars \/ Reviews, or Compare on home Recently viewed/i,
-      ),
+      screen.getByText(/header Compare chip and the bottom tray show your picks/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText(

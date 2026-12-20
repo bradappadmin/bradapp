@@ -14,6 +14,13 @@ type Step = {
 
 const STEPS: Step[] = [
   {
+    id: "menus",
+    title: "Find your way around",
+    body: "The top menus are grouped. Browse holds Cars, Reviews, and Compare. Collection holds My cars, Favourites, and the coin ledger. Play holds games and Trades. Community holds Members and the Leaderboard. Account holds your profile, How to, and Admin if you run the bay. On a phone, open the menu button to see the same groups. Compare in the header shows how many cars you have picked.",
+    to: "/cars",
+    cta: "Open Cars",
+  },
+  {
     id: "join",
     title: "Join the family bay",
     body: "Sign up with email and a password. Invite codes are optional — use one if Brad or Napwood shared it (or open a Copy signup link that lands on /signup?invite=… with the code filled in), or join without. New members get starter Brad Coins. Admins can create invite codes from Admin when they want a private door — Copy code and Copy signup link are later admin steps.",
@@ -79,7 +86,7 @@ const STEPS: Step[] = [
   {
     id: "buy-sell",
     title: "Buy and sell cars",
-    body: "Browse a photo-first catalogue of real makes and models. Use Find, filters, and Sort the bay — choices stay in the URL. Open studio shots and Brad Coin prices — never real money. On a listing, Compare queues that car into the compare tray (same picks as Cars, Favourites, My cars, and home Recently viewed) and opens Compare — when two are ready you land side by side; Copy link puts the absolute URL on your clipboard with a toast. View reviews (when films exist for that make/model) is a later step. Save favourites, buy from Cars, then list or unlist from My cars (Find a car there too — Sort My cars and Quick price chips are later steps). Sort cars details follow Find, sort, and filter.",
+    body: "Browse a photo-first catalogue of real makes and models. Use Find, filters, and Sort the bay — choices stay in the URL. Open studio shots and Brad Coin prices — never real money. On a listing, Add to compare queues that car into the same tray as Cars, Favourites, My cars, and home Recently viewed. The first pick stays on the listing; a second pick opens side by side. Copy link puts the absolute URL on your clipboard with a toast. View reviews (when films exist for that make/model) is a later step. Save favourites, buy from Cars, then list or unlist from My cars (Find a car there too — Sort My cars and Quick price chips are later steps). Sort cars details follow Find, sort, and filter.",
     to: "/cars",
     cta: "Open Cars",
   },
@@ -763,9 +770,9 @@ export function HowToPage() {
               <Link to="/compare" className="text-lime no-underline hover:underline">
                 Compare
               </Link>{" "}
-              — start from a listing’s Compare CTA (tray picks, opens side by side when two are
-              ready), Compare on Favourites / Cars / My cars / Reviews, or Compare on home Recently
-              viewed (shared tray); dual studio heroes motion (entrance fade/rise, photo ease;
+              — tap Add to compare on a listing, Cars, Favourites, My cars, Reviews, or home Recently
+              viewed. The header Compare chip and the bottom tray show your picks; two cars open
+              side by side. Dual studio heroes motion (entrance fade/rise, photo ease;
               reduced-motion keeps still); Category winners under the studio heroes for Power / 0–60 /
               Top speed (Play rules; ties neutral); Open car → /cars/:id on both heroes; Challenge →
               /play?opponent=&theirCar=, Offer trade → /trades?with=&theirCar=, and Open member →

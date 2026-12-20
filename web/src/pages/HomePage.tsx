@@ -163,7 +163,7 @@ export function HomePage() {
         <GarageLanding
           kicker="Your garage bay"
           title={`Welcome back, ${user.displayName}`}
-          lead="Browse the catalogue, manage your cars, play, and open bay reviews from your garage."
+            lead="Start with Cars to browse, My cars to manage what you own, or Play to earn Brad Coins. The menus at the top group Browse, Collection, Play, Community, and Account."
           board={
             <div className="garage-pit-board">
               <p className="text-xs uppercase tracking-wide text-steel">Wallet</p>
@@ -244,23 +244,8 @@ export function HomePage() {
             <Link to="/how-to" className={secondaryLinkClass}>
               How to
             </Link>
-            <Link to="/trades" className={secondaryLinkClass}>
-              Trades
-            </Link>
-            <Link to="/favourites" className={secondaryLinkClass}>
-              Favourites
-            </Link>
-            <Link to="/members" className={secondaryLinkClass}>
-              Members
-            </Link>
-            <Link to="/leaderboard" className={secondaryLinkClass}>
-              Leaderboard
-            </Link>
             <Link to="/ledger" className={secondaryLinkClass}>
               Coin ledger
-            </Link>
-            <Link to="/account" className={secondaryLinkClass}>
-              Account
             </Link>
             {isAdmin ? (
               <Link to="/admin" className={`${secondaryLinkClass} hover:text-rose`}>

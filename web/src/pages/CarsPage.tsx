@@ -291,8 +291,8 @@ export function CarsPage() {
             </h1>
             <span className="bay-brand-line mt-4 block h-1 w-28 rounded-full sm:w-36" />
             <p className="mt-5 text-sm leading-relaxed text-steel sm:text-base">
-              Real makes and models with studio photos. Filter the bay by make, body, garage, year,
-              and Brad Coins — prices are play money, including cars members list from My cars.
+              Browse cars for sale in Brad Coins. Open a listing to buy, or tap Add to compare on
+              a card. The tray at the bottom shows your picks — open Compare when two are ready.
             </p>
             <div className="mt-4 flex flex-wrap gap-2" aria-label="Catalogue bay notes">
               <span className="rounded-md border border-lime/30 bg-lime/10 px-3 py-1.5 font-display text-xs font-semibold text-lime">
@@ -700,7 +700,7 @@ export function CarsPage() {
                                 : "border-white/15 text-steel hover:border-lime/40 hover:text-lime"
                             }`}
                           >
-                            {selected ? "In compare" : "Compare"}
+                            {selected ? "In compare" : "Add to compare"}
                           </button>
                         </div>
                       }

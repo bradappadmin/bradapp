@@ -2,17 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import * as api from "../api";
 import type { BayGameFinish, BayGameStart, MemberSummary } from "../api";
-import {
-  BAY_GAMES,
-  isBayGameId,
-  puzzleSolved,
-  shufflePuzzle,
-  slidePuzzle,
-  type BayGameId,
-} from "../bay-games";
-import { carStudioImageUrl } from "../car-image";
+import { BAY_GAMES, isBayGameId, type BayGameId } from "../bay-games";
 import { useAuth } from "../auth-context";
 import { PlayBayAtmosphere } from "../components/PlayBayAtmosphere";
+import { PuzzleBoard } from "../components/PuzzleBoard";
 import { SiteHeader } from "../components/SiteHeader";
 import { useToast } from "../toast-context";
 
@@ -22,62 +15,6 @@ const fieldClass =
 function carLabel(car: BayGameStart["car"]): string {
   const name = [car.make, car.model, car.trimName].filter(Boolean).join(" ");
   return name || "Mystery car";
-}
-
-function PuzzleBoard({
-  seed,
-  car,
-  onSolved,
-}: {
-  seed: number;
-  car: BayGameStart["car"];
-  onSolved: (tiles: number[], moves: number, elapsedMs: number) => void;
-}) {
-  const [tiles, setTiles] = useState(() => shufflePuzzle(seed));
-  const [moves, setMoves] = useState(0);
-  const started = useRef(Date.now());
-  const photo = carStudioImageUrl({ make: car.make, model: car.model, year: car.year ?? undefined });
-
-  function slide(index: number) {
-    const next = slidePuzzle(tiles, index);
-    if (!next) return;
-    const nextMoves = moves + 1;
-    setTiles(next);
-    setMoves(nextMoves);
-    if (puzzleSolved(next)) onSolved(next, nextMoves, Date.now() - started.current);
-  }
-
-  return (
-    <div>
-      <p className="text-sm text-steel">Moves {moves}. Slide a tile into the empty space.</p>
-      <div className="mt-3 grid w-full max-w-md grid-cols-3 gap-1" role="grid" aria-label="Car puzzle">
-        {tiles.map((tile, index) => {
-          const blank = tile === 8;
-          const row = Math.floor(tile / 3);
-          const col = tile % 3;
-          return (
-            <button
-              key={`${tile}-${index}`}
-              type="button"
-              disabled={blank}
-              onClick={() => slide(index)}
-              aria-label={blank ? "Empty puzzle space" : `Puzzle piece ${tile + 1}`}
-              className="aspect-square overflow-hidden rounded-sm border border-white/10 bg-bay-panel"
-              style={
-                blank
-                  ? undefined
-                  : {
-                      backgroundImage: `url(${photo})`,
-                      backgroundSize: "300% 300%",
-                      backgroundPosition: `${col * 50}% ${row * 50}%`,
-                    }
-              }
-            />
-          );
-        })}
-      </div>
-    </div>
-  );
 }
 
 export function BayGamePage() {
@@ -105,6 +42,49 @@ export function BayGamePage() {
     if (!user) return;
     void api.fetchMembers().then((res) => setMembers(res.members)).catch(() => setMembers([]));
   }, [user]);
+
+  const puzzleOpen = Boolean(round && !result && gameId === "puzzle");
+  const puzzlePanelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!puzzleOpen) return;
+    const html = document.documentElement;
+    const body = document.body;
+    puzzlePanelRef.current?.scrollIntoView({ block: "center" });
+    const scrollY = window.scrollY;
+    const previousHtmlOverflow = html.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+    const previousTouch = body.style.touchAction;
+    const previousPosition = body.style.position;
+    const previousTop = body.style.top;
+    const previousWidth = body.style.width;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.touchAction = "none";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    body.classList.add("puzzle-scroll-lock");
+    html.classList.add("puzzle-scroll-lock");
+    function blockScroll(event: Event) {
+      event.preventDefault();
+    }
+    document.addEventListener("touchmove", blockScroll, { passive: false });
+    document.addEventListener("wheel", blockScroll, { passive: false });
+    return () => {
+      html.style.overflow = previousHtmlOverflow;
+      body.style.overflow = previousBodyOverflow;
+      body.style.touchAction = previousTouch;
+      body.style.position = previousPosition;
+      body.style.top = previousTop;
+      body.style.width = previousWidth;
+      body.classList.remove("puzzle-scroll-lock");
+      html.classList.remove("puzzle-scroll-lock");
+      document.removeEventListener("touchmove", blockScroll);
+      document.removeEventListener("wheel", blockScroll);
+      window.scrollTo(0, scrollY);
+    };
+  }, [puzzleOpen]);
 
   useEffect(() => {
     if (!round || round.game !== "lights" || result) return;
@@ -242,7 +222,7 @@ export function BayGamePage() {
             ) : null}
 
             {game === "puzzle" ? (
-              <div className="mt-3">
+              <div className="mt-3" ref={puzzlePanelRef}>
                 <PuzzleBoard
                   seed={round.seed}
                   car={round.car}

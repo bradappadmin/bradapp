@@ -146,6 +146,34 @@ export function slidePuzzle(tiles: number[], index: number, size = PUZZLE_SIZE):
   return next;
 }
 
+/**
+ * Slide the tapped tile toward the gap when they share a row or column.
+ * Adjacent taps still move one step; a farther tile in line shifts the whole run.
+ */
+export function slidePuzzleToward(tiles: number[], index: number, size = PUZZLE_SIZE): number[] | null {
+  const blank = tiles.indexOf(size * size - 1);
+  if (blank < 0 || index < 0 || index >= tiles.length || index === blank) return null;
+  const blankRow = Math.floor(blank / size);
+  const blankCol = blank % size;
+  const row = Math.floor(index / size);
+  const col = index % size;
+  if (blankRow !== row && blankCol !== col) return null;
+  const next = [...tiles];
+  if (blankRow === row) {
+    if (index < blank) {
+      for (let i = blank; i > index; i -= 1) next[i] = next[i - 1]!;
+    } else {
+      for (let i = blank; i < index; i += 1) next[i] = next[i + 1]!;
+    }
+  } else if (index < blank) {
+    for (let i = blank; i > index; i -= size) next[i] = next[i - size]!;
+  } else {
+    for (let i = blank; i < index; i += size) next[i] = next[i + size]!;
+  }
+  next[index] = size * size - 1;
+  return next;
+}
+
 export function makeBadge(make: string): string {
   const words = make
     .trim()

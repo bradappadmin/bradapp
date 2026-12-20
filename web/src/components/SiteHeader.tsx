@@ -1,5 +1,6 @@
-import { useEffect, useId, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import * as api from "../api";
 import { useAuth } from "../auth-context";
 import { formatCoins } from "../cars";
 import {
@@ -9,12 +10,13 @@ import {
   navItemsByGroup,
   visibleNavItems,
 } from "../nav-items";
+import { useCompareSelection } from "../use-compare-selection";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-md px-3 py-2.5 font-display text-sm no-underline transition lg:inline-block lg:rounded-none lg:px-0.5 lg:py-1 ${
+  `block rounded-md px-3 py-2.5 font-display text-sm no-underline transition lg:px-3 lg:py-2 ${
     isActive
       ? "nav-link-active text-lime"
-      : "text-steel hover:bg-white/[0.03] hover:text-mist lg:hover:bg-transparent"
+      : "text-steel hover:bg-white/[0.03] hover:text-mist"
   }`;
 
 function NavCountBadge({
@@ -59,61 +61,230 @@ function CoinBalanceLink({
   );
 }
 
+function CompareChip({ count, className = "" }: { count: number; className?: string }) {
+  return (
+    <Link
+      to="/compare"
+      className={`inline-flex items-center rounded-md border border-lime/35 bg-bay-panel/70 px-2.5 py-1 font-display text-sm font-semibold text-lime no-underline transition hover:border-lime/60 hover:bg-lime/10 ${className}`}
+      aria-label={count > 0 ? `Compare, ${count} selected` : "Compare cars"}
+    >
+      Compare
+      <NavCountBadge
+        count={count}
+        ariaLabel={`${count} car${count === 1 ? "" : "s"} in compare`}
+        testId="compare-nav-badge"
+      />
+    </Link>
+  );
+}
+
+function itemBadge(
+  item: NavItem,
+  favouriteCount: number,
+  pendingTradeInbox: number,
+  compareCount: number,
+) {
+  if (item.badge === "favourites") {
+    return (
+      <NavCountBadge
+        count={favouriteCount}
+        ariaLabel={`${favouriteCount} favourite${favouriteCount === 1 ? "" : "s"}`}
+        testId="favourites-nav-badge"
+      />
+    );
+  }
+  if (item.badge === "trades") {
+    return (
+      <NavCountBadge
+        count={pendingTradeInbox}
+        ariaLabel={`${pendingTradeInbox} pending trade offer${pendingTradeInbox === 1 ? "" : "s"}`}
+        testId="trades-inbox-badge"
+      />
+    );
+  }
+  if (item.badge === "compare") {
+    return (
+      <NavCountBadge
+        count={compareCount}
+        ariaLabel={`${compareCount} car${compareCount === 1 ? "" : "s"} in compare`}
+        testId="compare-nav-badge"
+      />
+    );
+  }
+  return null;
+}
+
 function NavItemLink({
   item,
   favouriteCount,
   pendingTradeInbox,
+  compareCount,
 }: {
   item: NavItem;
   favouriteCount: number;
   pendingTradeInbox: number;
+  compareCount: number;
 }) {
   return (
     <NavLink to={item.to} className={linkClass} end={item.to === "/cars" ? false : undefined}>
       {item.label}
-      {item.badge === "favourites" ? (
-        <NavCountBadge
-          count={favouriteCount}
-          ariaLabel={`${favouriteCount} favourite${favouriteCount === 1 ? "" : "s"}`}
-          testId="favourites-nav-badge"
-        />
-      ) : null}
-      {item.badge === "trades" ? (
-        <NavCountBadge
-          count={pendingTradeInbox}
-          ariaLabel={`${pendingTradeInbox} pending trade offer${pendingTradeInbox === 1 ? "" : "s"}`}
-          testId="trades-inbox-badge"
-        />
-      ) : null}
+      {itemBadge(item, favouriteCount, pendingTradeInbox, compareCount)}
     </NavLink>
   );
 }
 
-function DesktopNavLinks({
+function groupBadgeCount(
+  group: NavGroup,
+  favouriteCount: number,
+  pendingTradeInbox: number,
+  compareCount: number,
+): number {
+  if (group === "browse") return compareCount;
+  if (group === "collection") return favouriteCount;
+  if (group === "play") return pendingTradeInbox;
+  return 0;
+}
+
+function DesktopNav({
   items,
   favouriteCount,
   pendingTradeInbox,
+  compareCount,
   coinBalance,
+  onSignOut,
 }: {
   items: NavItem[];
   favouriteCount: number;
   pendingTradeInbox: number;
+  compareCount: number;
   coinBalance: number | null;
+  onSignOut?: () => void;
 }) {
+  const sections = navItemsByGroup(items).filter((section) => section.group !== "auth");
+  const authItems = items.filter((item) => item.group === "auth");
+  const [openGroup, setOpenGroup] = useState<NavGroup | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    function onPointerDown(event: PointerEvent) {
+      if (!navRef.current?.contains(event.target as Node)) setOpenGroup(null);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpenGroup(null);
+    }
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
   return (
-    <>
-      {items.map((item) => (
+    <nav ref={navRef} className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+      {sections.map((section) => {
+        const label =
+          section.group === "auth"
+            ? ""
+            : NAV_GROUP_LABELS[section.group as Exclude<NavGroup, "auth">];
+        if (section.items.length === 1) {
+          const item = section.items[0]!;
+          return (
+            <NavItemLink
+              key={item.to}
+              item={item}
+              favouriteCount={favouriteCount}
+              pendingTradeInbox={pendingTradeInbox}
+              compareCount={compareCount}
+            />
+          );
+        }
+        const open = openGroup === section.group;
+        const badge = groupBadgeCount(
+          section.group,
+          favouriteCount,
+          pendingTradeInbox,
+          compareCount,
+        );
+        return (
+          <div key={section.group} className="relative">
+            <button
+              type="button"
+              className={`rounded-md px-2.5 py-1.5 font-display text-sm transition ${
+                open ? "bg-white/[0.05] text-lime" : "text-steel hover:text-mist"
+              }`}
+              aria-expanded={open}
+              aria-haspopup="menu"
+              onClick={() => setOpenGroup(open ? null : section.group)}
+            >
+              {label}
+              {section.group === "play" ? (
+                <NavCountBadge
+                  count={pendingTradeInbox}
+                  ariaLabel={`${pendingTradeInbox} pending trade offer${pendingTradeInbox === 1 ? "" : "s"}`}
+                  testId="trades-inbox-badge"
+                />
+              ) : null}
+              {section.group === "collection" ? (
+                <NavCountBadge
+                  count={favouriteCount}
+                  ariaLabel={`${favouriteCount} favourite${favouriteCount === 1 ? "" : "s"}`}
+                  testId="favourites-nav-badge"
+                />
+              ) : null}
+              {section.group === "browse" && badge > 0 ? (
+                <NavCountBadge
+                  count={compareCount}
+                  ariaLabel={`${compareCount} car${compareCount === 1 ? "" : "s"} in compare`}
+                  testId="compare-nav-badge"
+                />
+              ) : null}
+            </button>
+            {open ? (
+              <div
+                role="menu"
+                aria-label={label}
+                className="nav-dropdown-panel absolute right-0 z-30 mt-2 min-w-[11rem] rounded-md border p-1.5"
+              >
+                {section.items.map((item) => (
+                  <div key={item.to} role="none">
+                    <NavItemLink
+                      item={item}
+                      favouriteCount={favouriteCount}
+                      pendingTradeInbox={pendingTradeInbox}
+                      compareCount={compareCount}
+                    />
+                  </div>
+                ))}
+                {section.group === "account" && onSignOut ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={onSignOut}
+                    className="block w-full rounded-md px-3 py-2 text-left font-display text-sm text-steel transition hover:bg-white/[0.03] hover:text-rose"
+                  >
+                    Sign out
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+      {authItems.map((item) => (
         <NavItemLink
           key={item.to}
           item={item}
           favouriteCount={favouriteCount}
           pendingTradeInbox={pendingTradeInbox}
+          compareCount={compareCount}
         />
       ))}
+      <CompareChip count={compareCount} className="ml-1" />
       {coinBalance !== null ? (
-        <CoinBalanceLink balance={coinBalance} className="mt-1 w-fit lg:mt-0 lg:ml-1" />
+        <CoinBalanceLink balance={coinBalance} className="ml-1" />
       ) : null}
-    </>
+    </nav>
   );
 }
 
@@ -121,12 +292,16 @@ function MobileNavSections({
   items,
   favouriteCount,
   pendingTradeInbox,
+  compareCount,
   coinBalance,
+  onSignOut,
 }: {
   items: NavItem[];
   favouriteCount: number;
   pendingTradeInbox: number;
+  compareCount: number;
   coinBalance: number | null;
+  onSignOut?: () => void;
 }) {
   const sections = navItemsByGroup(items);
   return (
@@ -144,10 +319,21 @@ function MobileNavSections({
               item={item}
               favouriteCount={favouriteCount}
               pendingTradeInbox={pendingTradeInbox}
+              compareCount={compareCount}
             />
           ))}
+          {section.group === "account" && onSignOut ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="block rounded-md px-3 py-2.5 text-left font-display text-sm text-steel transition hover:bg-white/[0.03] hover:text-rose"
+            >
+              Sign out
+            </button>
+          ) : null}
         </div>
       ))}
+      <CompareChip count={compareCount} className="mt-1 w-fit" />
       {coinBalance !== null ? (
         <CoinBalanceLink balance={coinBalance} className="mt-1 w-fit" />
       ) : null}
@@ -162,13 +348,23 @@ export function SiteHeader() {
     favouriteCount,
     refreshTradeInbox,
     refreshFavouriteCount,
+    setUser,
   } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  async function onSignOut() {
+    await api.signOut();
+    setUser(null);
+    setMenuOpen(false);
+    navigate("/");
+  }
   const menuId = useId();
   const isAdmin = user?.role === "admin" || user?.role === "super_admin";
   const items = visibleNavItems({ signedIn: Boolean(user), isAdmin });
   const coinBalance = user ? user.coinBalance : null;
+  const compareCount = useCompareSelection().length;
 
   useEffect(() => {
     setMenuOpen(false);
@@ -212,6 +408,7 @@ export function SiteHeader() {
           {user ? (
             <CoinBalanceLink balance={user.coinBalance} className="lg:hidden" />
           ) : null}
+          <CompareChip count={compareCount} className="lg:hidden" />
 
           <button
             type="button"
@@ -247,14 +444,14 @@ export function SiteHeader() {
             ) : null}
           </button>
 
-          <nav className="hidden items-center gap-3 xl:gap-4 lg:flex" aria-label="Primary">
-            <DesktopNavLinks
-              items={items}
-              favouriteCount={favouriteCount}
-              pendingTradeInbox={pendingTradeInbox}
-              coinBalance={coinBalance}
-            />
-          </nav>
+          <DesktopNav
+            items={items}
+            favouriteCount={favouriteCount}
+            pendingTradeInbox={pendingTradeInbox}
+            compareCount={compareCount}
+            coinBalance={coinBalance}
+            onSignOut={user ? () => void onSignOut() : undefined}
+          />
         </div>
       </div>
 
@@ -275,7 +472,9 @@ export function SiteHeader() {
               items={items}
               favouriteCount={favouriteCount}
               pendingTradeInbox={pendingTradeInbox}
+              compareCount={compareCount}
               coinBalance={coinBalance}
+              onSignOut={user ? () => void onSignOut() : undefined}
             />
           </nav>
         </>

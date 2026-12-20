@@ -109,9 +109,14 @@ export function ListingPage() {
 
   function onStartCompare() {
     if (!listing) return;
+    const already = comparePicks.some((p) => p.id === listing.id);
+    if (already && comparePicks.length >= 2) {
+      navigate(compareHref(comparePicks));
+      return;
+    }
     const { picks } = ensureComparePick(toComparePick(listing));
     setComparePicks(picks);
-    navigate(picks.length >= 2 ? compareHref(picks) : "/compare");
+    if (picks.length >= 2) navigate(compareHref(picks));
   }
 
   async function onBuy() {
@@ -330,13 +335,17 @@ export function ListingPage() {
               <button
                 type="button"
                 onClick={onStartCompare}
-                className="rounded-md border border-white/15 px-5 py-3 font-display text-sm font-semibold text-mist transition hover:border-lime/40 hover:text-lime"
+                className={`rounded-md border px-5 py-3 font-display text-sm font-semibold transition ${
+                  comparePicks.some((p) => p.id === listing.id)
+                    ? "border-lime/50 text-lime hover:bg-lime/10"
+                    : "border-lime/40 bg-lime/10 text-lime hover:bg-lime/15"
+                }`}
               >
                 {comparePicks.some((p) => p.id === listing.id) && comparePicks.length >= 2
                   ? "Side by side"
                   : comparePicks.some((p) => p.id === listing.id)
-                    ? "Continue compare"
-                    : "Compare"}
+                    ? "In compare"
+                    : "Add to compare"}
               </button>
               <CopyShareLinkButton path={listingSharePath(listing.id)} label="Copy link" />
               {canViewSeller(listing.ownerUserId, user?.id ?? null) &&
@@ -369,15 +378,11 @@ export function ListingPage() {
               </p>
             ) : (
               <p className="mt-3 text-xs text-steel">
-                Compare queues this car, then open{" "}
-                <Link to="/favourites" className="text-lime no-underline hover:underline">
-                  Favourites
-                </Link>{" "}
-                or{" "}
+                Add to compare keeps this car in the tray. Pick a second car from{" "}
                 <Link to="/cars" className="text-lime no-underline hover:underline">
                   Cars
-                </Link>{" "}
-                for a second pick.
+                </Link>
+                , then open Compare.
               </p>
             )}
 

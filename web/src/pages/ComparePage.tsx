@@ -127,7 +127,7 @@ export function ComparePage() {
           </h1>
           <span className="bay-brand-line mt-4 block h-1 w-24 rounded-full sm:w-28" />
           <p className="mt-4 max-w-2xl text-sm text-steel">
-            Pick two listings from{" "}
+            Add two cars with Add to compare, then open them side by side. Pick from{" "}
             <Link to="/cars" className="text-lime no-underline hover:underline">
               Cars
             </Link>
@@ -140,9 +140,7 @@ export function ComparePage() {
                 </Link>
               </>
             ) : null}
-            , then open them side by side — studio photos first, Top Trumps category winners
-            (Power / 0–60 / Top speed, same rules as Play), then Brad Coin price and key specs
-            below.
+            . Studio photos come first, then Top Trumps winners and Brad Coin prices.
           </p>
         </header>
 

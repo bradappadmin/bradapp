@@ -159,10 +159,8 @@ export function FavouritesPage() {
             </h1>
             <span className="bay-brand-line mt-4 block h-1 w-28 rounded-full sm:w-36" />
             <p className="mt-5 text-sm leading-relaxed text-steel sm:text-base">
-              Cars you saved from the catalogue — each card keeps a compact Top Trumps peek under the
-              studio photo (Power / 0–60 / Top speed), same as Cars. Compare queues into the shared
-              tray with Cars / My cars — or open a listing anytime. Offer trade and Challenge stay on
-              someone else’s cars.
+              Cars you saved. Open a listing, tap Add to compare, or challenge / trade from someone
+              else’s car. Each card keeps a compact Top Trumps peek under the studio photo.
             </p>
             {!loading ? (
               <div className="mt-4 flex flex-wrap gap-2" aria-label="Favourites bay notes">
@@ -378,7 +376,7 @@ export function FavouritesPage() {
                                       : "border-white/15 text-steel hover:border-lime/40 hover:text-lime"
                                   }`}
                                 >
-                                  {selected ? "In compare" : "Compare"}
+                                  {selected ? "In compare" : "Add to compare"}
                                 </button>
                                 {challengeAction === "challenge" && car.ownerUserId != null ? (
                                   <Link

@@ -8,6 +8,7 @@ import {
   puzzleSolved,
   shufflePuzzle,
   slidePuzzle,
+  slidePuzzleToward,
 } from "./bay-games";
 
 describe("bay games", () => {
@@ -16,6 +17,8 @@ describe("bay games", () => {
     expect(tiles).toEqual(shufflePuzzle(42));
     expect(puzzleSolved(tiles)).toBe(false);
     expect(slidePuzzle(tiles, 0) === null || slidePuzzle(tiles, 0)?.length === 9).toBe(true);
+    const lined = [0, 1, 2, 3, 4, 8, 6, 7, 5];
+    expect(slidePuzzleToward(lined, 3)).toEqual([0, 1, 2, 8, 3, 4, 6, 7, 5]);
     const solved = [0, 1, 2, 3, 4, 5, 6, 7, 8];
     expect(gradePuzzle(solved, 24, 12_000).strong).toBe(true);
     expect(gradePuzzle(tiles, 24, 12_000).score).toBe(0);

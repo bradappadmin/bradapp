@@ -27,5 +27,5 @@ export function reviewCarComparePick(
 }
 
 export function reviewCompareLabel(selected: boolean): string {
-  return selected ? "In compare" : "Compare";
+  return selected ? "In compare" : "Add to compare";
 }

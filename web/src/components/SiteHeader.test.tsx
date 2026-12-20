@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "../auth-context";
+import { clearCompareSelection } from "../compare-selection";
 import { SiteHeader } from "./SiteHeader";
 
 vi.mock("../api", () => ({
@@ -39,15 +40,17 @@ const member = {
 describe("SiteHeader", () => {
   afterEach(() => {
     cleanup();
+    clearCompareSelection();
   });
 
   beforeEach(() => {
+    clearCompareSelection();
     vi.mocked(api.fetchMe).mockRejectedValue(new Error("unauthenticated"));
     vi.mocked(api.fetchTradeInboxCount).mockResolvedValue({ pendingIncoming: 0 });
     vi.mocked(api.fetchFavouriteCount).mockResolvedValue({ count: 0 });
   });
 
-  it("toggles the mobile menu and shows primary links when open", async () => {
+  it("toggles the mobile menu and shows grouped links when open", async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
@@ -77,9 +80,9 @@ describe("SiteHeader", () => {
     expect(mobileNav).toHaveTextContent("Play");
     expect(mobileNav).toHaveTextContent("How to");
     expect(mobileNav).toHaveTextContent("Sign in");
-    expect(mobileNav).toHaveTextContent("Explore");
-    expect(mobileNav).toHaveTextContent("Garage");
-    expect(mobileNav.textContent).toMatch(/Cars.*Reviews.*Members.*Compare.*Play.*How to.*Sign in/s);
+    expect(mobileNav).toHaveTextContent("Browse");
+    expect(mobileNav).toHaveTextContent("Community");
+    expect(mobileNav.textContent).toMatch(/Cars.*Reviews.*Compare.*Play.*Members.*How to.*Sign in/s);
 
     const hamburger = screen.getByRole("button", { name: "Close menu" });
     expect(hamburger.className).toMatch(/lg:hidden/);
@@ -89,7 +92,7 @@ describe("SiteHeader", () => {
     expect(screen.queryByRole("navigation", { name: "Primary mobile" })).not.toBeInTheDocument();
   });
 
-  it("renders signed-in links in product order on desktop and mobile", async () => {
+  it("opens grouped desktop menus for signed-in members", async () => {
     vi.mocked(api.fetchMe).mockResolvedValue(member);
     const user = userEvent.setup();
 
@@ -101,21 +104,32 @@ describe("SiteHeader", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByRole("link", { name: /^My cars$/i })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Collection" })).toBeInTheDocument();
     const desktop = screen.getByRole("navigation", { name: "Primary" });
-    expect(desktop.textContent).toMatch(
-      /Cars.*Reviews.*Members.*Leaderboard.*My cars.*Favourites.*Compare.*Play.*Trades.*Ledger.*How to.*Account/s,
-    );
+    expect(desktop).toHaveTextContent("Browse");
+    expect(desktop).toHaveTextContent("Collection");
+    expect(desktop).toHaveTextContent("Play");
+    expect(desktop).toHaveTextContent("Community");
+    expect(desktop).toHaveTextContent("Account");
+
+    await user.click(screen.getByRole("button", { name: "Collection" }));
+    expect(screen.getByRole("link", { name: /^My cars$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Favourites$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Ledger$/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     const mobileNav = screen.getByRole("navigation", { name: "Primary mobile" });
-    expect(mobileNav).toHaveTextContent("Explore");
-    expect(mobileNav).toHaveTextContent("Garage");
+    expect(mobileNav).toHaveTextContent("Browse");
+    expect(mobileNav).toHaveTextContent("Collection");
     expect(mobileNav).toHaveTextContent("Play");
+    expect(mobileNav).toHaveTextContent("Community");
     expect(mobileNav).toHaveTextContent("Account");
     expect(mobileNav.textContent).toMatch(
-      /Cars.*Reviews.*Members.*Leaderboard.*My cars.*Favourites.*Compare.*Play.*Trades.*Ledger.*How to.*Account/s,
+      /Cars.*Reviews.*Compare.*My cars.*Favourites.*Ledger.*Play.*Trades.*Members.*Leaderboard.*Account.*How to/s,
     );
+    expect(mobileNav).toHaveTextContent("Sign out");
+    await user.click(screen.getByRole("button", { name: "Account" }));
+    expect(screen.getAllByRole("button", { name: "Sign out" }).length).toBeGreaterThan(0);
   });
 
   it("hides the Trades inbox badge when pending count is zero", async () => {
@@ -130,7 +144,7 @@ describe("SiteHeader", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByRole("link", { name: /^Trades$/i })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /^Play/i })).toBeInTheDocument();
     expect(screen.queryByTestId("trades-inbox-badge")).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/pending trade offer/i)).not.toBeInTheDocument();
     expect(screen.queryByTestId("trades-inbox-menu-dot")).not.toBeInTheDocument();
@@ -148,12 +162,12 @@ describe("SiteHeader", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByRole("link", { name: /^Favourites$/i })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Collection" })).toBeInTheDocument();
     expect(screen.queryByTestId("favourites-nav-badge")).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/favourite/i)).not.toBeInTheDocument();
   });
 
-  it("shows a pending inbox badge on Trades when signed in", async () => {
+  it("shows a pending inbox badge on Play when signed in", async () => {
     vi.mocked(api.fetchMe).mockResolvedValue(member);
     vi.mocked(api.fetchTradeInboxCount).mockResolvedValue({ pendingIncoming: 3 });
 
@@ -170,7 +184,6 @@ describe("SiteHeader", () => {
     expect(badge).toHaveTextContent("3");
     expect(badge.className).toMatch(/bg-rose/);
     expect(badge.className).toMatch(/ring-lime/);
-    expect(screen.getAllByRole("link", { name: /Trades/i }).length).toBeGreaterThan(0);
     expect(screen.getByTestId("trades-inbox-menu-dot")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Open menu, 3 pending trade offers/i }),
@@ -194,7 +207,6 @@ describe("SiteHeader", () => {
     expect(badge).toHaveTextContent("2");
     expect(badge.className).toMatch(/bg-rose/);
     expect(badge.className).toMatch(/ring-lime/);
-    expect(screen.getAllByRole("link", { name: /Favourites/i }).length).toBeGreaterThan(0);
   });
 
   it("caps the badge label at 9+", async () => {
@@ -236,6 +248,5 @@ describe("SiteHeader", () => {
       expect(chip).toHaveAttribute("title", "Open Brad Coin ledger");
       expect(chip.className).toMatch(/nav-coin-chip/);
     }
-    expect(screen.getAllByRole("link", { name: /^Ledger$/i }).length).toBeGreaterThan(0);
   });
 });

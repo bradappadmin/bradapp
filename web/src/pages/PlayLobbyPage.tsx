@@ -43,8 +43,8 @@ export function PlayLobbyPage() {
           </h1>
           <span className="bay-brand-line mt-4 block h-1 w-28 rounded-full sm:w-36" />
           <p className="mt-5 text-sm leading-relaxed text-steel sm:text-base">
-            Earn Brad Coins on your own or against another member. Top Trumps is still here, and the
-            bay now deals puzzles, badges, horsepower, years, names, and drag-race lights.
+            Pick a game, play on your own or challenge a member, and earn Brad Coins. Start with Top
+            Trumps, or try the car puzzle.
           </p>
           {user ? (
             <p className="mt-3 text-sm text-lime">

@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { navItemsByGroup, NAV_ITEMS, visibleNavItems } from "./nav-items";
 
 describe("nav-items product order", () => {
-  it("lists explore before garage before play before account", () => {
+  it("lists browse before collection before play before account", () => {
     const labels = NAV_ITEMS.filter((i) => i.auth !== "guest").map((i) => i.label);
     expect(labels.indexOf("Cars")).toBeLessThan(labels.indexOf("My cars"));
     expect(labels.indexOf("My cars")).toBeLessThan(labels.indexOf("Play"));
-    expect(labels.indexOf("Play")).toBeLessThan(labels.indexOf("Ledger"));
-    expect(labels.indexOf("Compare")).toBeGreaterThan(labels.indexOf("Favourites"));
-    expect(labels.indexOf("How to")).toBeGreaterThan(labels.indexOf("Ledger"));
+    expect(labels.indexOf("Play")).toBeLessThan(labels.indexOf("Account"));
+    expect(labels.indexOf("Compare")).toBeLessThan(labels.indexOf("My cars"));
+    expect(labels.indexOf("How to")).toBeGreaterThan(labels.indexOf("Account"));
   });
 
   it("filters guest vs signed-in vs admin the same for desktop and mobile", () => {
@@ -16,9 +16,9 @@ describe("nav-items product order", () => {
     expect(guest).toEqual([
       "Cars",
       "Reviews",
-      "Members",
       "Compare",
       "Play",
+      "Members",
       "How to",
       "Sign in",
       "Sign up",
@@ -28,16 +28,16 @@ describe("nav-items product order", () => {
     expect(member).toEqual([
       "Cars",
       "Reviews",
-      "Members",
-      "Leaderboard",
+      "Compare",
       "My cars",
       "Favourites",
-      "Compare",
+      "Ledger",
       "Play",
       "Trades",
-      "Ledger",
-      "How to",
+      "Members",
+      "Leaderboard",
       "Account",
+      "How to",
     ]);
     expect(member).not.toContain("Admin");
     expect(member).not.toContain("Sign in");
@@ -46,10 +46,10 @@ describe("nav-items product order", () => {
     expect(admin[admin.length - 1]).toBe("Admin");
   });
 
-  it("groups mobile sections in product order", () => {
+  it("groups menus in product order", () => {
     const sections = navItemsByGroup(
       visibleNavItems({ signedIn: true, isAdmin: false }),
     ).map((s) => s.group);
-    expect(sections).toEqual(["explore", "garage", "play", "account"]);
+    expect(sections).toEqual(["browse", "collection", "play", "community", "account"]);
   });
 });

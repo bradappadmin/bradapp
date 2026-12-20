@@ -134,9 +134,12 @@ describe("LedgerPage Midnight Garage UI", () => {
     expect(entries).toHaveTextContent("Gift sent");
     expect(entries).toHaveTextContent("Gift received");
     expect(screen.getByRole("link", { name: "Listing #9" })).toHaveAttribute("href", "/cars/9");
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Account" }));
     expect(
       screen.getAllByRole("link", { name: "Account" }).some((l) => l.getAttribute("href") === "/account"),
     ).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Collection" }));
     expect(
       screen.getAllByRole("link", { name: "My cars" }).some((l) => l.getAttribute("href") === "/garage"),
     ).toBe(true);

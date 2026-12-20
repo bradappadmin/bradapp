@@ -20,7 +20,7 @@ describe("review Compare tray picks", () => {
       year: 2022,
       coinPrice: 420,
     });
-    expect(reviewCompareLabel(false)).toBe("Compare");
+    expect(reviewCompareLabel(false)).toBe("Add to compare");
     expect(reviewCompareLabel(true)).toBe("In compare");
   });
 

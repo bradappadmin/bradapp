@@ -21,7 +21,7 @@ export function CompareTray({ picks, onChange }: CompareTrayProps) {
 
   return (
     <div
-      className="sticky bottom-3 z-30 mt-8 rounded-md border border-lime/30 bg-bay-deep/95 p-3 shadow-lg backdrop-blur-sm sm:p-4"
+      className="fixed bottom-3 left-1/2 z-40 w-[min(42rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-md border border-lime/30 bg-bay-deep/95 p-3 shadow-lg backdrop-blur-sm sm:p-4"
       role="region"
       aria-label="Compare selection"
     >
@@ -59,9 +59,12 @@ export function CompareTray({ picks, onChange }: CompareTrayProps) {
               Side by side
             </Link>
           ) : (
-            <span className="rounded-md border border-white/10 px-3 py-2 font-display text-xs font-semibold text-steel">
-              Side by side
-            </span>
+            <Link
+              to="/compare"
+              className="rounded-md border border-lime/40 px-3 py-2 font-display text-xs font-semibold text-lime no-underline transition hover:bg-lime/10"
+            >
+              Open compare
+            </Link>
           )}
         </div>
       </div>
