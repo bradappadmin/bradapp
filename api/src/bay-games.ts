@@ -39,16 +39,6 @@ export function puzzleSolved(tiles: number[]): boolean {
   return tiles.length === PUZZLE_SIZE * PUZZLE_SIZE && tiles.every((tile, index) => tile === index);
 }
 
-export function makeBadge(make: string): string {
-  const words = make.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 1) return (words[0] ?? "").slice(0, 3).toUpperCase();
-  return words
-    .map((word) => word[0] ?? "")
-    .join("")
-    .slice(0, 3)
-    .toUpperCase();
-}
-
 export type Grade = { score: number; strong: boolean };
 
 export function gradePuzzle(tiles: number[], moves: number, elapsedMs: number): Grade {

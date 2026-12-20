@@ -236,10 +236,17 @@ export function BayGamePage() {
             {game === "logo" ? (
               <div className="mt-4">
                 <div
-                  className="flex h-28 w-28 items-center justify-center rounded-full border border-lime/40 bg-bay-panel font-display text-3xl font-semibold text-lime"
+                  className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border border-lime/40 bg-white p-4"
                   aria-label="Make badge"
+                  data-testid="make-badge"
                 >
-                  {round.badge}
+                  {round.badgeImage ? (
+                    <img
+                      src={round.badgeImage}
+                      alt="Make badge"
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  ) : null}
                 </div>
                 <div className="mt-4 grid gap-2">
                   {(round.options ?? []).map((option) => (

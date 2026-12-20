@@ -10,13 +10,13 @@ import {
   gradeNumberGuess,
   gradePuzzle,
   isBayGameId,
-  makeBadge,
   mulberry32,
   parScore,
   type BayGameId,
 } from "./bay-games.js";
 import { applyCoinDelta, londonClaimDate } from "./coins.js";
 import { getPool, type ResultSetHeader, type RowDataPacket } from "./db.js";
+import { emblemForMake } from "./make-emblems.js";
 
 const startSchema = z.object({
   game: z.string(),
@@ -149,7 +149,10 @@ async function bestScore(userId: number, game: BayGameId): Promise<number | null
 }
 
 function deal(game: BayGameId, cars: CarRow[], seed: number) {
-  const car = pickCar(cars, seed);
+  const logoCars = game === "logo" ? cars.filter((row) => emblemForMake(row.make)) : cars;
+  if (game === "logo" && logoCars.length === 0) throw new Error("No make badges in the bay.");
+  const pool = game === "logo" ? logoCars : cars;
+  const car = pickCar(pool, seed);
   const secret: Secret = {};
   const publicRound: Record<string, unknown> = {
     car: publicCar(car, {
@@ -159,10 +162,12 @@ function deal(game: BayGameId, cars: CarRow[], seed: number) {
   };
 
   if (game === "logo") {
-    const makes = cars.map((row) => row.make);
+    const badgeImage = emblemForMake(car.make);
+    if (!badgeImage) throw new Error("That make has no badge.");
+    const makes = logoCars.map((row) => row.make);
     secret.answerMake = car.make;
     secret.correctChoice = car.make;
-    publicRound.badge = makeBadge(car.make);
+    publicRound.badgeImage = badgeImage;
     publicRound.options = choiceOptions(car.make, makes, seed);
   } else if (game === "name-car") {
     const labels = cars.map((row) => `${row.make} ${row.model}`);

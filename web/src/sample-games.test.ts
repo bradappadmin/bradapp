@@ -21,6 +21,9 @@ describe("sample bay games", () => {
   it("scores a challenge against a demo member", () => {
     const round = sampleStartBayGame({ game: "logo", mode: "challenge", opponentUserId: 2 });
     expect(round.opponent?.displayName).toBe("Sam Bay");
+    expect(round.badgeImage).toMatch(/^\/emblems\//);
+    expect(round.car.make).toBe("");
+    expect(round.options?.length).toBe(4);
     const choice = round.options?.[0] ?? "";
     const scored = sampleFinishBayGame({ roundId: round.roundId, choice });
     expect(["win", "loss", "draw"]).toContain(scored.result);

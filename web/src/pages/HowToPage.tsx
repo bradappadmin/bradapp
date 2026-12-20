@@ -247,7 +247,7 @@ const STEPS: Step[] = [
   {
     id: "play-games",
     title: "Play bay games",
-    body: "Play opens a games bay: Top Trumps, car puzzle, guess the logo, guess the horsepower, guess the year, name that car, higher horsepower, and drag-race lights. Each extra game can be played on your own or as a challenge against another member. A strong solo round pays +17 BC, a challenge win pays +25 BC, and paid bay-game rounds are capped each Europe/London day. Top Trumps is the next step.",
+    body: "Play opens a games bay: Top Trumps, car puzzle, guess the logo, guess the horsepower, guess the year, name that car, higher horsepower, and drag-race lights. Guess the logo shows a pictorial make badge with no brand name on it. Each extra game can be played on your own or as a challenge against another member. A strong solo round pays +17 BC, a challenge win pays +25 BC, and paid bay-game rounds are capped each Europe/London day. Top Trumps is the next step.",
     to: "/play",
     cta: "Open Play",
   },

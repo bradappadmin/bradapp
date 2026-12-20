@@ -35,7 +35,7 @@ export const BAY_GAMES: Array<{
   {
     id: "logo",
     title: "Guess the logo",
-    blurb: "A make badge shows initials only. Pick the right manufacturer.",
+    blurb: "A pictorial make badge, with no brand name on it. Pick the right manufacturer.",
     solo: "Name the badge.",
     versus: "A correct badge beats a miss. Both correct is a draw.",
   },
@@ -172,19 +172,6 @@ export function slidePuzzleToward(tiles: number[], index: number, size = PUZZLE_
   }
   next[index] = size * size - 1;
   return next;
-}
-
-export function makeBadge(make: string): string {
-  const words = make
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length === 1) return (words[0] ?? "").slice(0, 3).toUpperCase();
-  return words
-    .map((word) => word[0] ?? "")
-    .join("")
-    .slice(0, 3)
-    .toUpperCase();
 }
 
 export type Grade = { score: number; strong: boolean };

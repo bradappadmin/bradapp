@@ -4,7 +4,6 @@ import {
   gradeLights,
   gradeNumberGuess,
   gradePuzzle,
-  makeBadge,
   puzzleSolved,
   shufflePuzzle,
   slidePuzzle,
@@ -24,9 +23,7 @@ describe("bay games", () => {
     expect(gradePuzzle(tiles, 24, 12_000).score).toBe(0);
   });
 
-  it("scores close guesses, badges, and drag-race starts", () => {
-    expect(makeBadge("Aston Martin")).toBe("AM");
-    expect(makeBadge("Porsche")).toBe("POR");
+  it("scores close guesses and drag-race starts", () => {
     expect(gradeNumberGuess(400, 410, 25).strong).toBe(true);
     expect(gradeNumberGuess(200, 410, 25).score).toBe(0);
     expect(gradeLights(300, false).strong).toBe(true);

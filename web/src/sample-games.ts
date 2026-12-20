@@ -9,7 +9,6 @@ import {
   gradePuzzle,
   isBayGameId,
   londonDay,
-  makeBadge,
   mulberry32,
   parScore,
   type BayGameId,
@@ -18,6 +17,7 @@ import { buildSampleListings } from "./catalogue-seed";
 import type { ListingDetail } from "./cars";
 import { loadSampleSession } from "./sample-auth";
 import { sampleBayUser, sampleRememberBayBalance } from "./sample-bay";
+import { emblemForMake } from "./make-emblems";
 import { sampleCreditCoins } from "./sample-trade";
 
 export type BayGameCar = {
@@ -39,7 +39,7 @@ export type BayGameStart = {
   remainingToday: number;
   car: BayGameCar;
   secondCar?: BayGameCar;
-  badge?: string;
+  badgeImage?: string;
   options?: string[];
   goDelayMs?: number;
 };
@@ -145,16 +145,25 @@ function bestScore(userId: number, game: BayGameId): number | null {
 
 function deal(game: BayGameId, seed: number) {
   const cars = buildSampleListings();
-  const car = pickCar(cars, seed);
+  const logoCars = game === "logo" ? cars.filter((row) => emblemForMake(row.make)) : cars;
+  if (game === "logo" && logoCars.length === 0) throw new Error("No make badges in the bay.");
+  const pool = game === "logo" ? logoCars : cars;
+  const car = pickCar(pool, seed);
   const secret: Secret = {};
   const pub: Omit<BayGameStart, "roundId" | "game" | "mode" | "seed" | "opponent" | "remainingToday"> = {
     car: publicCar(car, { year: game === "year", name: game === "logo" || game === "name-car" }),
   };
   if (game === "logo") {
+    const badgeImage = emblemForMake(car.make);
+    if (!badgeImage) throw new Error("That make has no badge.");
     secret.correctChoice = car.make;
     secret.answerMake = car.make;
-    pub.badge = makeBadge(car.make);
-    pub.options = choiceOptions(car.make, cars.map((row) => row.make), seed);
+    pub.badgeImage = badgeImage;
+    pub.options = choiceOptions(
+      car.make,
+      logoCars.map((row) => row.make),
+      seed,
+    );
   } else if (game === "name-car") {
     const correct = `${car.make} ${car.model}`;
     secret.correctChoice = correct;
