@@ -94,6 +94,31 @@ describe("catalogue-seed sample bay", () => {
     expect(second.listings[0]?.id).not.toBe(first.listings[0]?.id);
   });
 
+  it("finds Nissan models and Skyline generations by search", () => {
+    const nissan = searchSampleCars({ make: "Nissan", limit: "200" });
+    expect(nissan.total).toBeGreaterThan(40);
+    expect(nissan.listings.every((l) => l.make === "Nissan")).toBe(true);
+    const models = new Set(sampleModels("Nissan"));
+    for (const model of ["Note", "Micra", "Qashqai", "Juke", "Leaf", "370Z", "Skyline R34", "Skyline V37"]) {
+      expect(models.has(model)).toBe(true);
+    }
+    const skyline = searchSampleCars({ q: "Skyline", limit: "80" });
+    const skylineModels = new Set(skyline.listings.map((l) => l.model));
+    for (const model of [
+      "Skyline ALSI",
+      "Skyline C10",
+      "Skyline R30",
+      "Skyline R31",
+      "Skyline R32",
+      "Skyline R33",
+      "Skyline R34",
+      "Skyline V37",
+      "Skyline GT-R R34",
+    ]) {
+      expect(skylineModels.has(model)).toBe(true);
+    }
+  });
+
   it("exposes bay dashboard stats for home", () => {
     const stats = sampleBayDashboardStats();
     expect(stats.listings).toBeGreaterThan(200);
