@@ -14,6 +14,8 @@ export type SeedCarModel = {
   zeroToSixtySecs: number;
   /** When set, seed listings use this model year (vintage / special stock). */
   classicYear?: number;
+  /** When set, every seed listing of this model uses this paint colour. */
+  colour?: string;
 };
 
 export type SeedGarage = {
@@ -1189,6 +1191,28 @@ export const SEED_CAR_MODELS: SeedCarModel[] = [
   { make: "Audi", model: "100", trimName: "Sport", bodyType: "Saloon", fuel: "Petrol", drivetrain: "FWD", doors: 4, seats: 5, bhp: 133, topSpeedMph: 124, zeroToSixtySecs: 9.8, classicYear: 1991 },
   { make: "Alfa Romeo", model: "GTV", trimName: "V6 TB", bodyType: "Coupe", fuel: "Petrol", drivetrain: "FWD", doors: 2, seats: 4, bhp: 217, topSpeedMph: 155, zeroToSixtySecs: 6.7, classicYear: 2001 },
   { make: "Subaru", model: "Tribeca", trimName: "Limited", bodyType: "SUV", fuel: "Petrol", drivetrain: "AWD", doors: 5, seats: 7, bhp: 256, topSpeedMph: 129, zeroToSixtySecs: 8.5, classicYear: 2012 },
+  // Chery range, including the forest-green Tiggo 8.
+  { make: "Chery", model: "Tiggo", trimName: "2.0 TXE", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 127, topSpeedMph: 109, zeroToSixtySecs: 12 },
+  { make: "Chery", model: "Tiggo 2", trimName: "1.5 Luxury", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 106, topSpeedMph: 105, zeroToSixtySecs: 12.5 },
+  { make: "Chery", model: "Tiggo 3", trimName: "1.6 Comfort", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 126, topSpeedMph: 112, zeroToSixtySecs: 11.2 },
+  { make: "Chery", model: "Tiggo 4", trimName: "1.5T Luxury", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 145, topSpeedMph: 112, zeroToSixtySecs: 9.8 },
+  { make: "Chery", model: "Tiggo 5", trimName: "2.0 Luxury", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 139, topSpeedMph: 112, zeroToSixtySecs: 11 },
+  { make: "Chery", model: "Tiggo 7", trimName: "Summit 1.5T", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 145, topSpeedMph: 118, zeroToSixtySecs: 9.5 },
+  { make: "Chery", model: "Tiggo 7 Pro", trimName: "Premium", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 145, topSpeedMph: 118, zeroToSixtySecs: 9.6 },
+  { make: "Chery", model: "Tiggo 8", trimName: "Luxury", bodyType: "SUV", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 7, bhp: 145, topSpeedMph: 118, zeroToSixtySecs: 10.2, colour: "Forest Green" },
+  { make: "Chery", model: "Tiggo 9", trimName: "PHEV", bodyType: "SUV", fuel: "Hybrid", drivetrain: "AWD", doors: 5, seats: 7, bhp: 360, topSpeedMph: 112, zeroToSixtySecs: 5.4 },
+  { make: "Chery", model: "Arrizo 3", trimName: "1.5 Luxury", bodyType: "Saloon", fuel: "Petrol", drivetrain: "FWD", doors: 4, seats: 5, bhp: 116, topSpeedMph: 109, zeroToSixtySecs: 11.5 },
+  { make: "Chery", model: "Arrizo 5", trimName: "1.5 Luxury", bodyType: "Saloon", fuel: "Petrol", drivetrain: "FWD", doors: 4, seats: 5, bhp: 116, topSpeedMph: 112, zeroToSixtySecs: 11 },
+  { make: "Chery", model: "Arrizo 5 Plus", trimName: "1.5T", bodyType: "Saloon", fuel: "Petrol", drivetrain: "FWD", doors: 4, seats: 5, bhp: 145, topSpeedMph: 118, zeroToSixtySecs: 9.4 },
+  { make: "Chery", model: "Arrizo 8", trimName: "2.0T", bodyType: "Saloon", fuel: "Petrol", drivetrain: "FWD", doors: 4, seats: 5, bhp: 254, topSpeedMph: 140, zeroToSixtySecs: 7.2 },
+  { make: "Chery", model: "QQ", trimName: "0.8", bodyType: "Hatchback", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 4, bhp: 52, topSpeedMph: 81, zeroToSixtySecs: 18 },
+  { make: "Chery", model: "QQ3", trimName: "1.1 TXE", bodyType: "Hatchback", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 68, topSpeedMph: 87, zeroToSixtySecs: 16 },
+  { make: "Chery", model: "A1", trimName: "1.3", bodyType: "Hatchback", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 83, topSpeedMph: 99, zeroToSixtySecs: 14 },
+  { make: "Chery", model: "A3", trimName: "1.6", bodyType: "Hatchback", fuel: "Petrol", drivetrain: "FWD", doors: 5, seats: 5, bhp: 119, topSpeedMph: 112, zeroToSixtySecs: 11.8 },
+  { make: "Chery", model: "A5", trimName: "1.8", bodyType: "Saloon", fuel: "Petrol", drivetrain: "FWD", doors: 4, seats: 5, bhp: 132, topSpeedMph: 112, zeroToSixtySecs: 11.5 },
+  { make: "Chery", model: "Fulwin", trimName: "1.6", bodyType: "Saloon", fuel: "Petrol", drivetrain: "FWD", doors: 4, seats: 5, bhp: 95, topSpeedMph: 99, zeroToSixtySecs: 14 },
+  { make: "Chery", model: "Eastar", trimName: "2.0", bodyType: "Saloon", fuel: "Petrol", drivetrain: "FWD", doors: 4, seats: 5, bhp: 129, topSpeedMph: 112, zeroToSixtySecs: 12 },
+  { make: "Chery", model: "eQ1", trimName: "Little Ant", bodyType: "Hatchback", fuel: "Electric", drivetrain: "FWD", doors: 3, seats: 4, bhp: 41, topSpeedMph: 62, zeroToSixtySecs: 15 },
 ];
 
 export const SEED_GARAGES: SeedGarage[] = [
@@ -1315,16 +1339,18 @@ export function buildSeedListings(): SeedListing[] {
       garageName: isRoadster ? "Brad's Bay" : isClassic ? classicGarage : garage.name,
       conditionType,
       year,
-      colour: isFlyingRoadster
-        ? "Plasma Silver"
-        : isRoadster
-          ? "Storm Grey"
-          : isClassic
-            ? pick(
-                ["British Racing Green", "Racing Red", "Arctic White", "Silver", "Midnight Black"],
-                i,
-              )
-            : pick(COLOURS, i * 3),
+      colour: car.colour
+        ? car.colour
+        : isFlyingRoadster
+          ? "Plasma Silver"
+          : isRoadster
+            ? "Storm Grey"
+            : isClassic
+              ? pick(
+                  ["British Racing Green", "Racing Red", "Arctic White", "Silver", "Midnight Black"],
+                  i,
+                )
+              : pick(COLOURS, i * 3),
       mileage,
       coinPrice,
       ownerLabel: conditionType === "new" ? "Garage stock" : pick(OWNERS, i + 2),
@@ -1340,7 +1366,7 @@ export function buildSeedListings(): SeedListing[] {
         garageName: garage2.name,
         conditionType: "used",
         year: isClassic ? Math.max(1950, car.classicYear! + (i % 3) - 1) : 2018 + (i % 6),
-        colour: pick(COLOURS, i * 5 + 1),
+        colour: car.colour ?? pick(COLOURS, i * 5 + 1),
         mileage: isClassic ? 55000 + i * 1100 : 12000 + i * 2200,
         coinPrice: Math.max(20, coinPrice - 25),
         ownerLabel: pick(OWNERS, i + 5),
@@ -1357,7 +1383,7 @@ export function buildSeedListings(): SeedListing[] {
         garageName: garage3.name,
         conditionType: "used",
         year: isClassic ? Math.max(1950, car.classicYear! - (i % 2)) : 2019 + (i % 5),
-        colour: pick(COLOURS, i * 7 + 2),
+        colour: car.colour ?? pick(COLOURS, i * 7 + 2),
         mileage: isClassic ? 68000 + i * 800 : 18000 + i * 1500,
         coinPrice: Math.max(25, coinPrice - 40),
         ownerLabel: pick(OWNERS, i + 7),

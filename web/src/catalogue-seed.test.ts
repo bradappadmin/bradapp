@@ -119,6 +119,41 @@ describe("catalogue-seed sample bay", () => {
     }
   });
 
+  it("finds the Chery range and a forest-green Tiggo 8", () => {
+    const chery = searchSampleCars({ make: "Chery", limit: "80" });
+    expect(chery.total).toBeGreaterThan(20);
+    expect(chery.listings.every((l) => l.make === "Chery")).toBe(true);
+    const models = new Set(sampleModels("Chery"));
+    for (const model of [
+      "Tiggo",
+      "Tiggo 2",
+      "Tiggo 4",
+      "Tiggo 7",
+      "Tiggo 7 Pro",
+      "Tiggo 8",
+      "Tiggo 8 Pro",
+      "Tiggo 9",
+      "Arrizo 5",
+      "Arrizo 8",
+      "QQ",
+      "QQ3",
+      "Omoda 5",
+    ]) {
+      expect(models.has(model)).toBe(true);
+    }
+    const search = searchSampleCars({ q: "Chery", limit: "80" });
+    expect(search.total).toBe(chery.total);
+    const tiggo8 = buildSampleListings().filter(
+      (l) => l.make === "Chery" && l.model === "Tiggo 8",
+    );
+    expect(tiggo8.length).toBeGreaterThan(0);
+    expect(tiggo8.every((l) => l.colour === "Forest Green")).toBe(true);
+    const named = searchSampleCars({ q: "Tiggo 8", limit: "40" });
+    expect(named.listings.some((l) => l.model === "Tiggo 8" && l.colour === "Forest Green")).toBe(
+      true,
+    );
+  });
+
   it("exposes bay dashboard stats for home", () => {
     const stats = sampleBayDashboardStats();
     expect(stats.listings).toBeGreaterThan(200);
