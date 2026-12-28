@@ -154,6 +154,25 @@ describe("catalogue-seed sample bay", () => {
     );
   });
 
+  it("adds about 1000 extra cars with older, newer, and electric models", () => {
+    const listings = buildSampleListings();
+    expect(listings.length).toBeGreaterThan(3400);
+    const models = new Set(listings.map((l) => `${l.make}|${l.model}`));
+    expect(models.size).toBeGreaterThan(2000);
+    expect(sampleModels("Ford")).toContain("Anglia");
+    expect(sampleModels("Lada")).toEqual(
+      expect.arrayContaining(["2101", "Vesta", "e-Largus"]),
+    );
+    expect(sampleModels("Volkswagen")).toContain("ID.4");
+    expect(sampleModels("Kia")).toContain("EV3");
+    const lada = searchSampleCars({ q: "Lada", limit: "40" });
+    expect(lada.listings.some((l) => l.model === "2101" && l.year <= 1980)).toBe(true);
+    expect(lada.listings.some((l) => l.model === "Vesta" && l.year >= 2020)).toBe(true);
+    expect(lada.listings.some((l) => l.model === "e-Largus" && l.fuel === "Electric")).toBe(
+      true,
+    );
+  });
+
   it("exposes bay dashboard stats for home", () => {
     const stats = sampleBayDashboardStats();
     expect(stats.listings).toBeGreaterThan(200);
