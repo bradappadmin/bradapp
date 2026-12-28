@@ -188,7 +188,7 @@ export function ListingPage() {
       <main className="relative z-10 mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
         <Link
           to="/cars"
-          className="inline-flex rounded-md border border-white/12 px-3 py-1.5 font-display text-sm text-steel no-underline transition hover:border-lime/35 hover:text-lime"
+          className="inline-flex min-h-10 items-center rounded-md border border-white/12 px-3 py-2 font-display text-sm text-steel no-underline transition hover:border-lime/35 hover:text-lime"
         >
           ← Back to cars
         </Link>
@@ -371,7 +371,7 @@ export function ListingPage() {
             {favourited ? (
               <p className="mt-3 text-xs text-steel">
                 In your{" "}
-                <Link to="/favourites" className="text-lime no-underline hover:underline">
+                <Link to="/favourites" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
                   Favourites
                 </Link>
                 — tick a second car there, or use Compare to queue this one.
@@ -379,7 +379,7 @@ export function ListingPage() {
             ) : (
               <p className="mt-3 text-xs text-steel">
                 Add to compare keeps this car in the tray. Pick a second car from{" "}
-                <Link to="/cars" className="text-lime no-underline hover:underline">
+                <Link to="/cars" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
                   Cars
                 </Link>
                 , then open Compare.

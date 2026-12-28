@@ -67,6 +67,6 @@ describe("PlayLobbyPage", () => {
       "href",
       "/play/horsepower",
     );
-    expect(await screen.findByText(/15 paid bay-game rounds left today/)).toBeInTheDocument();
+    expect(await screen.findByText(/15 Brad Coin game rounds left today/)).toBeInTheDocument();
   });
 });

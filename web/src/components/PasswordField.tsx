@@ -54,7 +54,7 @@ export function PasswordField({
           type="button"
           tabIndex={0}
           onClick={() => setVisible((prev) => !prev)}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-steel transition hover:text-lime"
+          className="absolute inset-y-0 right-0 flex min-h-10 min-w-10 items-center justify-center px-3 text-steel transition hover:text-lime"
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
           aria-pressed={visible}
         >

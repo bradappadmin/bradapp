@@ -302,7 +302,7 @@ export function AccountPage() {
         </section>
 
         <p className="mt-10 text-sm text-steel">
-          <Link to="/" className="text-lime no-underline hover:underline">
+          <Link to="/" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
             ← Back home
           </Link>
         </p>

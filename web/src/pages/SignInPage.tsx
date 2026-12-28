@@ -127,7 +127,7 @@ export function SignInPage() {
       </div>
       <p className="mt-6 text-sm text-steel">
         New here?{" "}
-        <Link className="text-lime no-underline hover:underline" to="/signup">
+        <Link className="inline-flex min-h-10 items-center text-lime no-underline hover:underline" to="/signup">
           Create an account
         </Link>
       </p>

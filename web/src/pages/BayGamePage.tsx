@@ -131,7 +131,7 @@ export function BayGamePage() {
       await refresh();
       toast.success(
         scored.capped
-          ? "Round scored. Today’s paid bay-game rounds are used up."
+          ? "Round scored. Today’s Brad Coin game rounds are used up."
           : `+${scored.coinsAwarded} Brad Coins`,
       );
     } catch (err) {
@@ -151,7 +151,7 @@ export function BayGamePage() {
       <PlayBayAtmosphere />
       <main className="relative z-10 mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <p className="text-xs uppercase tracking-[0.28em] text-steel">
-          <Link to="/play" className="text-lime no-underline hover:underline">
+          <Link to="/play" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
             All games
           </Link>
         </p>
@@ -356,7 +356,7 @@ export function BayGamePage() {
             </p>
             <p className="mt-2 text-sm text-lime">
               {result.capped
-                ? "No more paid bay-game coins today."
+                ? "No more Brad Coin game rounds today."
                 : `+${result.coinsAwarded} Brad Coins. Balance ${result.balance} BC.`}
             </p>
           </section>

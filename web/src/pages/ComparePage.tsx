@@ -128,14 +128,14 @@ export function ComparePage() {
           <span className="bay-brand-line mt-4 block h-1 w-24 rounded-full sm:w-28" />
           <p className="mt-4 max-w-2xl text-sm text-steel">
             Add two cars with Add to compare, then open them side by side. Pick from{" "}
-            <Link to="/cars" className="text-lime no-underline hover:underline">
+            <Link to="/cars" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
               Cars
             </Link>
             {user ? (
               <>
                 {" "}
                 or{" "}
-                <Link to="/favourites" className="text-lime no-underline hover:underline">
+                <Link to="/favourites" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
                   Favourites
                 </Link>
               </>

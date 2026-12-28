@@ -452,7 +452,7 @@ export function TradesPage() {
               </div>
               <p className="mt-4 text-xs text-steel">
                 Or compose a free trade below — completed swaps stay on{" "}
-                <Link to="/trades/history" className="text-lime no-underline hover:underline">
+                <Link to="/trades/history" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
                   history
                 </Link>
                 .
@@ -638,7 +638,7 @@ export function TradesPage() {
             {myCars.length === 0 ? (
               <p className="text-sm text-steel">
                 You need a car in{" "}
-                <Link to="/cars" className="text-lime no-underline hover:underline">
+                <Link to="/cars" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
                   Cars
                 </Link>{" "}
                 before you can trade.
@@ -647,7 +647,7 @@ export function TradesPage() {
             {tradePartners.length === 0 ? (
               <p className="text-sm text-steel">
                 Nobody else has cars yet. Check{" "}
-                <Link to="/members" className="text-lime no-underline hover:underline">
+                <Link to="/members" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
                   Members
                 </Link>
                 .
@@ -674,7 +674,7 @@ export function TradesPage() {
             </h2>
             <Link
               to="/trades/history"
-              className="font-display text-sm text-lime no-underline transition hover:underline"
+              className="inline-flex min-h-10 items-center font-display text-sm text-lime no-underline transition hover:underline"
             >
               Full history →
             </Link>
@@ -710,7 +710,7 @@ export function TradesPage() {
 
         <p className="mt-10 text-sm text-steel">
           Prefer to earn coins?{" "}
-          <Link to="/play" className="text-lime no-underline hover:underline">
+          <Link to="/play" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
             Top Trumps
           </Link>
           .

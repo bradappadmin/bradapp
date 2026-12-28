@@ -50,11 +50,11 @@ export function PlayLobbyPage() {
             <p className="mt-3 text-sm text-lime">
               {remaining == null
                 ? "Loading today’s game coins…"
-                : `${remaining} paid bay-game rounds left today. Top Trumps is separate.`}
+                : `${remaining} Brad Coin game rounds left today. Top Trumps is separate.`}
             </p>
           ) : (
             <p className="mt-3 text-sm text-steel">
-              <Link to="/signin" className="text-lime no-underline hover:underline">
+              <Link to="/signin" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
                 Sign in
               </Link>{" "}
               to play and earn Brad Coins.

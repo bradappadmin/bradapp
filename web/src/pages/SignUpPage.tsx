@@ -198,7 +198,7 @@ export function SignUpPage() {
       </div>
       <p className="mt-6 text-sm text-steel">
         Already have an account?{" "}
-        <Link className="text-lime no-underline hover:underline" to="/signin">
+        <Link className="inline-flex min-h-10 items-center text-lime no-underline hover:underline" to="/signin">
           Sign in
         </Link>
       </p>

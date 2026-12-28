@@ -57,34 +57,34 @@ export function HomeBayDashboard({ stats, signedIn }: HomeBayDashboardProps) {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/cars"
-            className="rounded-md border border-lime/40 bg-lime/10 px-3 py-1.5 font-display text-sm font-semibold text-lime no-underline transition hover:bg-lime/15"
+            className="inline-flex min-h-10 items-center rounded-md border border-lime/40 bg-lime/10 px-3 py-1.5 font-display text-sm font-semibold text-lime no-underline transition hover:bg-lime/15"
           >
             Browse cars
           </Link>
           <Link
             to="/play"
-            className="rounded-md border border-white/15 px-3 py-1.5 font-display text-sm text-mist no-underline transition hover:border-lime/40 hover:text-lime"
+            className="inline-flex min-h-10 items-center rounded-md border border-white/15 px-3 py-1.5 font-display text-sm text-mist no-underline transition hover:border-lime/40 hover:text-lime"
           >
             Play
           </Link>
           {signedIn ? (
             <Link
               to="/garage"
-              className="rounded-md border border-white/15 px-3 py-1.5 font-display text-sm text-mist no-underline transition hover:border-lime/40 hover:text-lime"
+              className="inline-flex min-h-10 items-center rounded-md border border-white/15 px-3 py-1.5 font-display text-sm text-mist no-underline transition hover:border-lime/40 hover:text-lime"
             >
               My cars
             </Link>
           ) : (
             <Link
               to="/signup"
-              className="rounded-md border border-white/15 px-3 py-1.5 font-display text-sm text-mist no-underline transition hover:border-lime/40 hover:text-lime"
+              className="inline-flex min-h-10 items-center rounded-md border border-white/15 px-3 py-1.5 font-display text-sm text-mist no-underline transition hover:border-lime/40 hover:text-lime"
             >
               Sign up
             </Link>
           )}
           <Link
             to="/how-to"
-            className="rounded-md border border-white/15 px-3 py-1.5 font-display text-sm text-steel no-underline transition hover:border-lime/35 hover:text-lime"
+            className="inline-flex min-h-10 items-center rounded-md border border-white/15 px-3 py-1.5 font-display text-sm text-steel no-underline transition hover:border-lime/35 hover:text-lime"
           >
             How to
           </Link>

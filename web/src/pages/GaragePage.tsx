@@ -799,7 +799,7 @@ export function GaragePage() {
           {purchases.length === 0 && !loading ? (
             <EmptyBay>
               No purchases yet.{" "}
-              <Link to="/cars" className="text-lime no-underline hover:underline">
+              <Link to="/cars" className="inline-flex min-h-10 items-center text-lime no-underline hover:underline">
                 Browse cars
               </Link>
               .
@@ -897,7 +897,7 @@ export function GaragePage() {
               </h2>
               <Link
                 to="/ledger"
-                className="font-display text-sm text-lime no-underline hover:underline"
+                className="inline-flex min-h-10 items-center font-display text-sm text-lime no-underline hover:underline"
               >
                 Full ledger
               </Link>

@@ -18,7 +18,7 @@ import { useToast } from "../toast-context";
 import { roleLabel } from "../types";
 
 const secondaryLinkClass =
-  "font-display text-sm text-steel no-underline transition hover:text-lime";
+  "inline-flex min-h-10 items-center font-display text-sm text-steel no-underline transition hover:text-lime";
 
 export function HomePage() {
   const { user, loading, setUser, dailyLogin, refresh } = useAuth();
@@ -255,7 +255,7 @@ export function HomePage() {
             <button
               type="button"
               onClick={() => void onSignOut()}
-              className="border-0 bg-transparent p-0 font-display text-sm text-steel transition hover:text-rose"
+              className="inline-flex min-h-10 items-center border-0 bg-transparent p-0 font-display text-sm text-steel transition hover:text-rose"
             >
               Sign out
             </button>

@@ -49,6 +49,34 @@
     font-family: var(--font-display);
   }
 
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
+
+  button,
+  a.inline-flex,
+  a.inline-block,
+  a.rounded-md,
+  nav a {
+    min-height: 2.5rem;
+  }
+
+  a.rounded-md {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Inline copy links stay easy to tap on a phone. */
+  p a,
+  h2 + a,
+  .text-sm a.text-lime,
+  .text-sm a.text-steel {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+
   /* Touch-friendly controls on phone widths */
   input,
   select,
@@ -119,6 +147,11 @@
 
 .bay-cta {
   animation: bay-glow 3.2s ease-in-out infinite;
+}
+
+/* White labels on rose buttons need a darker fill to stay readable. */
+.bg-rose.text-white {
+  background-color: #be123c;
 }
 
 .bay-brand-line {

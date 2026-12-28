@@ -51,7 +51,7 @@ export function LatestReviews() {
             Fresh from the bay — Watch a film, or Open car when a listing is known.
           </p>
         </div>
-        <Link to="/reviews" className="font-display text-sm text-lime no-underline hover:underline">
+        <Link to="/reviews" className="inline-flex min-h-10 items-center font-display text-sm text-lime no-underline hover:underline">
           All reviews
         </Link>
       </div>
